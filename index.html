@@ -57,6 +57,8 @@ input,textarea,select{font:inherit;font-size:16px;color:inherit;background:var(-
 .mi b.n{font-family:"Zen Maru Gothic",sans-serif;font-size:22px}
 .side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
 .side button{border-radius:20px;text-align:left;padding:12px 14px;display:flex;flex-direction:column;gap:2px;background:var(--soft);border-color:transparent}
+#deckBtn .bmi{color:var(--matcha);flex:none}
+.bmbtn{width:52px;height:52px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:var(--soft);border:0;color:var(--matcha);padding:0}.bmbtn.on{background:var(--matcha);color:#fff}.bmbtn.on svg path{fill:currentColor}
 .side b{font-size:15px}.side small{color:var(--mute);font-size:13px}
 .lb{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px;padding:4px 0}
 .lb i{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.lb i s{display:block;height:100%;background:var(--matcha);border-radius:4px}
@@ -80,6 +82,7 @@ input,textarea,select{font:inherit;font-size:16px;color:inherit;background:var(-
   <div class="side">
     <button id="mixBtn"><b>抹茶ミックス</b><small>Mix all lessons, no hints which</small></button>
     <button id="weakBtn"><b>苦手 Weak spots</b><small id="weakSub">Cards you keep missing</small></button>
+    <button id="deckBtn" style="grid-column:1/-1;flex-direction:row;align-items:center;gap:12px"><svg class="bmi" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span style="display:flex;flex-direction:column;gap:2px"><b>しおり My deck</b><small id="deckSub">Words and cards you've saved</small></span></button>
   </div>
   <div class="sec">定着 How well each lesson is sticking</div>
   <div id="lessonBars"></div>
@@ -209,6 +212,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:6px;borde
   <textarea id="mText" rows="3" placeholder="日本語で…" lang="ja"></textarea>
   <div class="row" style="margin-top:10px"><button class="mic hide" id="mMic" aria-pressed="false">話す Speak</button><button class="pri" id="mCheck">添削 Check</button><button id="mSave">Save as is</button></div>
   <div id="mFb"></div>
+  <div class="sec">しおり My deck</div>
+  <div id="mDeck"></div>
   <div class="sec">My sentences</div>
   <div id="mList"></div>
 </main>
@@ -315,6 +320,10 @@ const LS="wasurenai-v2";
 const DEF={newPerDay:15,size:25,pass:"",oldShare:0.3,name:"Hoàng Anh"};
 let S={srs:{},days:[],newDay:{d:"",n:0},mine:[],packs:[],settings:{...DEF}};
 try{const raw=localStorage.getItem(LS);if(raw){const v=JSON.parse(raw);S=Object.assign(S,v);S.settings=Object.assign({...DEF},v.settings||{})}}catch(e){}
+S.deck=S.deck||[];(S.words||[]).forEach(w=>{if(!S.deck.includes("w:"+w[0]))S.deck.push("w:"+w[0])});
+const BMSVG='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
+const inDeck=id=>(S.deck||[]).includes(id);
+function setDeck(id,on){S.deck=(S.deck||[]).filter(x=>x!==id);if(on)S.deck.push(id);else if(id.startsWith("w:")){S.words=(S.words||[]).filter(w=>"w:"+w[0]!==id);delete S.srs[id]}save();rebuild()}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast("Couldn't save on this device")}}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
@@ -394,6 +403,7 @@ function renderToday(){
   $("#greetImg").src=tot?"img/m-wave.webp":"img/m-sleep.webp";
   $("#startBtn").disabled=!tot;$("#startBtn").textContent=tot?`いただきます · Start ${tot}`:"ごちそうさま · All done today";
   const w=weakList().length;$("#weakSub").textContent=w?w+" cards you keep missing":"None yet — nice";$("#weakBtn").disabled=!w;
+  {const n=(S.deck||[]).filter(id=>ITEMS[id]).length;$("#deckSub").textContent=n?n+" saved · review them any time":"Tap the bookmark on a card or story word to save it";$("#deckBtn").disabled=!n}
   $("#mixBtn").disabled=Object.keys(S.srs).filter(id=>ITEMS[id]).length<8;
   $("#lessonBars").innerHTML=ps.map(pk=>{const ids=ORDER.filter(id=>ITEMS[id].p===pk.id);const sc=ids.length?Math.round(ids.reduce((a,id)=>a+strength(id),0)/ids.length*100):0;
     return `<div class="lb"><span>${esc(pk.title)}</span><i><s style="width:${sc}%"></s></i><span>${sc}%</span></div>`}).join("");
@@ -419,6 +429,7 @@ function startMix(){
   ORDER.filter(id=>ITEMS[id].mix&&!pick.includes(id)).slice(0,4).forEach(id=>pick.push(id));
   go(shuffle(pick).map(id=>({it:ITEMS[id],b:"mix"})),"mix");
 }
+function startDeck(){go(shuffle((S.deck||[]).filter(id=>ITEMS[id])).slice(0,30).map(id=>({it:ITEMS[id],b:"recent"})),"deck")}
 function startWeak(){go(shuffle(weakList()).slice(0,20).map(id=>({it:ITEMS[id],b:isOld(ITEMS[id])?"old":"recent"})),"weak")}
 function startDrill(p,g){go(shuffle(ORDER.filter(id=>ITEMS[id].p===p&&ITEMS[id].g===g)).slice(0,15).map(id=>({it:ITEMS[id],b:"recent"})),"drill")}
 const conjHint=d=>typeof d[4]==="number"?(d[4]===1?"意向形 · Group I: i-sound → o-sound + う":d[4]===2?"意向形 · Group II: ます → よう":"意向形 · irregular: します→しよう, きます→こよう"):String(d[4]||"");
@@ -478,7 +489,7 @@ function reveal(){
   else if(heard&&norm(heard.textContent)){good=match(heard.textContent);if(good)sug=2}
   $("#ans").classList.remove("hide");
   if(good)$(".card").insertAdjacentHTML("beforeend",`<div class="yum">${img("cheer","",72)}<span>おいしい!</span></div>`);
-  $("#ans").insertAdjacentHTML("beforeend",`<button class="listen" data-ask="card" style="margin-top:8px">${img("think","",28)}Ask ${MASCOT} about this</button>`);
+  $("#ans").insertAdjacentHTML("beforeend",`<div class="row" style="margin-top:8px;gap:8px"><button class="listen" data-ask="card">${img("think","",28)}Ask ${MASCOT} about this</button><button class="listen" data-deck="1" aria-pressed="${inDeck(it.id)}">${BMSVG}<span>${inDeck(it.id)?"In my deck ✓":"Save to my deck"}</span></button></div>`);
   const st=S.srs[it.id],lab=["もう一度","難しい","良い","簡単"];
   $("#ctl").innerHTML=`<div class="grades">${lab.map((l,q)=>`<button class="g${q}" data-g="${q}" ${q===sug?'style="outline:3px solid var(--ink);outline-offset:2px"':""}>${l}<small>${ivLabel(next(st,q).iv)}</small></button>`).join("")}</div>`;
 }
@@ -578,11 +589,14 @@ async function api(path,body){
 /* ---------- mine ---------- */
 let lastFb=null;
 const prompts=()=>packs().flatMap(p=>(p.prompts||[]).map(x=>({jp:x[0],en:x[1],p})));
+function deckLabel(it){const d=it.d;return it.k==="v"?[d[0],d[2]]:it.k==="c"?[d[3],d[6]||d[5]||""]:it.k==="s"?[d[3],(it.mix?d[6]:d[5])||""]:it.k==="z"?[d[1]+d[2]+d[3],d[5]||""]:[d.jp,d.en||""]}
 function renderMine(){
   const ps=prompts();
   if($("#mPrompt").options.length!==ps.length)$("#mPrompt").innerHTML=ps.map((p,i)=>`<option value="${i}">${esc(p.p.title)} · ${esc(p.en)}</option>`).join("");
   const p=ps[+$("#mPrompt").value||0];$("#mPromptShow").innerHTML=p?`${esc(p.jp)}<span class="en">${esc(p.en)}</span>`:"";
   $("#mMic").classList.toggle("hide",!SR);
+  const dk=(S.deck||[]).filter(id=>ITEMS[id]).slice().reverse();
+  $("#mDeck").innerHTML=dk.length?`<button class="pri" id="deckBtn2" style="width:100%;margin-bottom:6px">Review my deck · ${dk.length}</button>`+dk.map(id=>{const [jp,en]=deckLabel(ITEMS[id]);return`<div class="mine"><div class="t"><b>${esc(jp)}</b><div class="small mute">${esc(en)}${ITEMS[id].p!=="me"?" · "+esc(titleOf(ITEMS[id].p)):""}</div></div><button class="listen" data-say="${esc(jp)}" aria-label="Listen">${SPK}</button><button class="ghost" data-undeck="${esc(id)}" aria-label="Remove from deck">✕</button></div>`}).join(""):`<p class="mute">Nothing saved yet. Tap the bookmark on a story word, or "Save to my deck" after you turn over a card.</p>`;
   $("#mList").innerHTML=(S.mine||[]).length?S.mine.slice().reverse().map(m=>`<div class="mine"><div class="t"><b>${esc(m.jp)}</b><div class="small mute">${esc(m.en||m.prompt||"")}</div></div><button class="listen" data-say="${esc(m.jp)}" aria-label="Listen">${SPK}</button><button class="ghost" data-del="${m.ts}" aria-label="Delete">✕</button></div>`).join(""):`<p class="mute">None yet. Your first one becomes a review card straight away.</p>`;
 }
 async function checkMine(){
@@ -715,7 +729,7 @@ const STORIES=window.STORIES||[];
 let stOpen=null,stEN=false,stMode="read",stQi=0,stPick=null,stCh=[],stSel=null,stWsel=null;
 const haveLessons=()=>new Set(packs().map(p=>p.id));
 const KANJI=/[一-龯々]/;
-function parseLine(s){const out=[];let i=0;const re=/\{([^|}]+)\|([^|}]*)\|([^}]*)\}/g;let m;while((m=re.exec(s))){if(m.index>i)out.push(String(s.slice(i,m.index)));out.push([m[1],m[2],m[3]]);i=re.lastIndex}if(i<s.length)out.push(s.slice(i));return out}
+function parseLine(s){const out=[];let i=0;const re=/\{([^|}]+)\|([^|}]*)\|([^|}]*)(?:\|([^}]*))?\}/g;let m;while((m=re.exec(s))){if(m.index>i)out.push(String(s.slice(i,m.index)));out.push([m[1],m[2],m[3],m[4]||""]);i=re.lastIndex}if(i<s.length)out.push(s.slice(i));return out}
 const rubyW=(w,r)=>KANJI.test(w)&&r&&r!==w?`<ruby>${esc(w)}<rt>${esc(r)}</rt></ruby>`:esc(w);
 const plainRuby=s=>parseLine(s).map(t=>typeof t==="string"?esc(t).replace(/ /g,""):rubyW(t[0],t[1])).join("");
 function lineWords(s,li){return parseLine(s).map((t,ti)=>typeof t==="string"?esc(t).replace(/ /g,""):`<span class="wd ${stWsel===li+"."+ti?"on":""}" data-sw="${li}.${ti}" role="button" tabindex="0">${rubyW(t[0],t[1])}</span>`).join("")}
@@ -753,14 +767,14 @@ function openWord(key){
   const s=curStory();const [li,ti]=key.split(".").map(Number);const line=s.lines[li],t=parseLine(line[0])[ti];if(!t||typeof t==="string")return;
   stSel=li;stWsel=key;wCur=t;say(t[1]||t[0]);renderStory();
   let el=$("#wdx");if(!el){el=document.createElement("div");el.id="wdx";document.body.appendChild(el)}
-  const saved=(S.words||[]).some(w=>w[0]===t[0]);
+  const wid=deckIdFor(t),saved=inDeck(wid);
   el.innerHTML=`<div class="bg" data-wclose="1"></div><div class="sh" role="dialog" aria-label="Word">
-  <div class="row" style="flex-wrap:nowrap;gap:12px;align-items:center"><div style="flex:1">${t[1]!==t[0]?`<div class="mute" style="font-weight:700">${esc(t[1])}</div>`:""}<div style="font-size:38px;font-weight:900;line-height:1.2">${esc(t[0])}</div><div style="font-size:18px;font-weight:700">${esc(t[2])}</div></div>
-  <button class="rbtn" data-say="${esc(t[1]||t[0])}" aria-label="Listen">${SPK}</button><button class="xbtn" data-wclose="1" aria-label="Close">✕</button></div>
+  <div class="row" style="flex-wrap:nowrap;gap:12px;align-items:center"><div style="flex:1">${t[1]!==t[0]?`<div class="mute" style="font-weight:700">${esc(t[1])}</div>`:""}<div style="font-size:38px;font-weight:900;line-height:1.2">${esc(t[0])}</div><div style="font-size:18px;font-weight:700">${esc(t[2])}</div>${t[3]?`<div class="small mute" style="margin-top:4px">Kanji: <b style="font-size:16px">${esc(t[3])}</b> · usually written in kana</div>`:""}</div>
+  <button class="bmbtn ${saved?"on":""}" data-wsave="1" aria-pressed="${saved}" aria-label="${saved?"Remove from my deck":"Save to my deck"}">${BMSVG}</button><button class="rbtn" data-say="${esc(t[1]||t[0])}" aria-label="Listen">${SPK}</button><button class="xbtn" data-wclose="1" aria-label="Close">✕</button></div>
   <hr><div class="row" style="flex-wrap:nowrap;gap:12px;align-items:center"><div style="flex:1"><div style="font-size:19px;line-height:2.2;font-weight:700">${plainRuby(line[0])}</div><div style="margin-top:2px">${esc(line[1])}</div></div><button class="rbtn" data-say="${esc(line[0])}" aria-label="Listen to the sentence">${SPK}</button></div>
-  <button class="askline" data-wask="1">${img("think","",30)}Ask ${MASCOT} about this sentence</button>
-  <button class="ghost small" data-wsave="1" style="width:100%;margin-top:6px;color:var(--matcha);font-weight:700" ${saved?"disabled":""}>${saved?"In your review cards ✓":"+ Add this word to my review cards"}</button></div>`;
+  <button class="askline" data-wask="1">${img("think","",30)}Ask ${MASCOT} about this sentence</button></div>`;
 }
+function deckIdFor(t){const strip=x=>String(x||"").replace(/\[[^\]]*\]/g,"").trim();const hit=ORDER.find(id=>ITEMS[id].k==="v"&&ITEMS[id].p!=="me"&&strip(ITEMS[id].d[0])===t[0]);return hit||"w:"+t[0]}
 function closeWord(){const el=$("#wdx");if(el)el.remove();stWsel=null;if(stOpen)renderStory()}
 function playStory(i){const s=curStory();if(!s||stMode!=="read")return;if(i>=s.lines.length){stSel=null;renderStory();return}stSel=i;stWsel=null;renderStory();const el=$("#ss"+i);if(el)el.scrollIntoView({block:"center",behavior:"smooth"});say(s.lines[i][0],()=>{if(stOpen===s.id&&stMode==="read"&&!$("#v-story").classList.contains("hide"))setTimeout(()=>playStory(i+1),300)})}
 const stCtx=s=>`the story "${s.title}" (${s.en}). Full text: `+s.lines.map(l=>sayText(l[0])).join("");
@@ -789,7 +803,9 @@ document.addEventListener("click",e=>{
   if(b.dataset.story){stOpen=b.dataset.story;stMode="read";stSel=null;stWsel=null;renderStory();window.scrollTo(0,0);return}
   if(b.dataset.wclose){closeWord();return}
   if(b.dataset.wask){const s=curStory(),l=s.lines[stSel];const el=$("#wdx");if(el)el.remove();openAskAbout("About a sentence in "+s.title,stCtx(s)+"\nThe sentence: "+sayText(l[0])+" ("+l[1]+")"+(wCur?"\nThe word she tapped: "+wCur[0]+" ("+wCur[1]+") = "+wCur[2]:""),"Explain this sentence: "+sayText(l[0]),["Break it down word by word","Which lesson's grammar is this?","Give me a similar sentence"]);return}
-  if(b.dataset.wsave){if(wCur&&!(S.words||[]).some(w=>w[0]===wCur[0])){S.words=(S.words||[]).concat([[wCur[0],wCur[1],wCur[2]]]);save();rebuild();b.textContent="In your review cards ✓";b.disabled=true}return}
+  if(b.dataset.wsave){if(!wCur)return;const id=deckIdFor(wCur),on=!inDeck(id);if(on&&id.startsWith("w:")&&!(S.words||[]).some(w=>w[0]===wCur[0]))S.words=(S.words||[]).concat([[wCur[0],wCur[1],wCur[2]]]);setDeck(id,on);b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",on?"Remove from my deck":"Save to my deck");toast(on?"Saved to your deck":"Removed from your deck");return}
+  if(b.dataset.deck){const id=cur&&cur.it.id;if(!id)return;const on=!inDeck(id);setDeck(id,on);b.setAttribute("aria-pressed",on);b.querySelector("span").textContent=on?"In my deck ✓":"Save to my deck";return}
+  if(b.dataset.undeck){setDeck(b.dataset.undeck,false);renderMine();return}
   if(b.dataset.sqa){if(stPick)return;stPick=b.dataset.sqa;const s=curStory();say(s.qs[stQi][1]);renderStory();return}
   if(b.dataset.sug){sendAsk(b.dataset.sug);return}
   if(b.dataset.ask){openAsk(true);return}
@@ -815,6 +831,7 @@ document.addEventListener("click",e=>{
     case"askMic":startRec(b,t=>{$("#askIn").value=t});break;
     case"mixBtn":startMix();break;
     case"weakBtn":startWeak();break;
+    case"deckBtn":case"deckBtn2":startDeck();break;
     case"quitBtn":location.hash="#today";break;
     case"showBtn":reveal();break;
     case"cMic":{const h=$("#heard");h.classList.remove("hide");startRec(b,t=>{h.textContent=t});break}

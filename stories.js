@@ -13,7 +13,7 @@ lines:[
 ["「{疲れた|つかれた|tired}ね。ちょっと {休もう|やすもう|let's rest (volitional)}。」","“You're tired. Let's take a break.”"],
 ["「うん、そう しよう。{温泉|おんせん|hot spring}に {行こう|いこう|let's go (volitional)}か。」","“Yeah, let's. Shall we go to a hot spring?”"],
 ["{週末|しゅうまつ|weekend}、ふたりは {温泉|おんせん|hot spring}で ゆっくり {休みました|やすみました|rested}。","At the weekend, the two of them relaxed at a hot spring."],
-["「{夢|ゆめ|dream}は {あきらめない|あきらめない|not give up} つもりです！」","“I don't intend to give up on my dream!”"]],
+["「{夢|ゆめ|dream}は {あきらめない|あきらめない|not give up|諦めない} つもりです！」","“I don't intend to give up on my dream!”"]],
 qs:[["{抹茶|まっちゃ|matcha}ちゃんは {将来|しょうらい|in the future} {何|なに|what}を しようと {思って います|おもって います|is thinking}か。","自分の 店を 作ろうと 思って います。","It's thinking of opening its own shop.",["自分の 店を 作ろうと 思って います。","料理の 学校の 先生に なろうと 思って います。","温泉で 働こうと 思って います。"]],["{料理|りょうり|cooking}の {学校|がっこう|school}は いつ {始まります|はじまります|start}か。","4月に 始まる 予定です。","It's scheduled to start in April.",["4月に 始まる 予定です。","6月に 始まる 予定です。","9月に 始まる 予定です。"]],["お{金|かね|money}は もう {貯めました|ためました|saved}か。","いいえ、まだ 貯めて いません。","No, not yet.",["いいえ、まだ 貯めて いません。","はい、もう 貯めました。","はい、温泉で 使いました。"]]]},
 
 {id:"s32",title:"雨の 日の 京都",en:"Kyoto on a rainy day",img:"shop",breaks:[3,7,9],lessons:["L31","L32"],uses:"～たほうがいい · ～でしょう · ～かもしれません (+ L31)",
