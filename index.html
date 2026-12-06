@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fbf7f0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="忘れない">
+<title>忘れない Wasurenai</title>
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="icon" href="img/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+/* VOICE warm café host. IDEA wagashi café: today's review is a menu of sweets. PICTURE a plate of sakura mochi, dango and matcha.
+   COLOUR rice-paper cream, matcha, sakura, anko. TYPE Kaisei Decol headings, Zen Maru Gothic body. LAYOUT phone column, bottom tabs. */
+:root{color-scheme:light dark;--bg:light-dark(#fbf7f0,#1d1715);--card:light-dark(#fff,#2a211d);--soft:light-dark(#f4eee4,#33291f);--ink:light-dark(#3d2a24,#f3e9df);--mute:light-dark(#86705f,#bba696);--line:light-dark(#e6d9c7,#43352c);--matcha:light-dark(#4f6d38,#9cc47a);--matchal:light-dark(#e9efe1,#2c3524);--sakura:light-dark(#f2adbb,#e79aab);--sakurad:light-dark(#b34d65,#f0a9b8);--anko:light-dark(#5a3a32,#c79a86);--dango:light-dark(#a9c18c,#8fae70)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:"Kaisei Decol",serif;font-weight:700;line-height:1.2;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);padding:8px 18px}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,label:focus-within{outline:3px solid var(--matcha);outline-offset:2px}
+.pri{background:var(--matcha);color:light-dark(#fff,#1d1715);border-color:var(--matcha);font-weight:700}
+.ghost{border-color:transparent;background:transparent}
+input,textarea,select{font:inherit;font-size:16px;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px 14px;width:100%}
+.wrap{max-width:620px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) max(5vw,18px) 24px}
+.mute{color:var(--mute)}.small{font-size:14px}.hide{display:none!important}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;flex:none}
+.d-new{background:var(--sakura)}.d-recent{background:var(--dango)}.d-old{background:var(--anko)}.d-mix{background:var(--matcha)}
+.sec{font-size:14px;color:var(--mute);margin:24px 0 8px;font-weight:700}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mute)}
+.chip{background:var(--matchal);color:var(--matcha);font-weight:700;padding:4px 12px;border-radius:999px;white-space:nowrap}
+.plate{margin:6px -6px 4px}.plate img{display:block;width:100%;height:auto;max-height:260px;object-fit:contain}
+.greet{display:flex;align-items:center;gap:8px;margin-top:8px}.greet img{width:88px;height:88px;flex:none}
+.bubble{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:10px 14px;font-weight:700}
+.bubble::before{content:"";position:absolute;left:-8px;top:50%;width:14px;height:14px;background:var(--card);border-left:1.5px solid var(--line);border-bottom:1.5px solid var(--line);transform:translateY(-50%) rotate(45deg)}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:10px}.phead img{width:92px;height:92px;flex:none}
+.askfab{position:fixed;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:6;width:62px;height:62px;padding:0;border-radius:50%;background:var(--card);border:2px solid var(--matcha);box-shadow:0 8px 20px -10px rgba(60,40,30,.5);display:flex;align-items:center;justify-content:center}
+.askfab img{width:54px;height:54px}
+.askfab span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.wrap{padding-bottom:84px}
+.sessmode .askfab{display:none}
+.menu{border-top:1px solid var(--line)}
+.mi{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}
+.mi span{display:flex;gap:10px;align-items:center}
+.mi em{font-style:normal;font-size:13px;color:var(--mute)}
+.mi b.n{font-family:"Kaisei Decol",serif;font-size:22px}
+.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.side button{border-radius:20px;text-align:left;padding:12px 14px;display:flex;flex-direction:column;gap:2px;background:var(--soft);border-color:transparent}
+.side b{font-size:15px}.side small{color:var(--mute);font-size:13px}
+.lb{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px;padding:4px 0}
+.lb i{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.lb i s{display:block;height:100%;background:var(--matcha);border-radius:4px}
+.lb span:last-child{text-align:right}
+.fc{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:84px}
+.fc div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:12px;color:var(--mute)}
+.fc i{display:block;width:56%;background:var(--sakura);border-radius:6px 6px 2px 2px;min-height:3px}
+.snap{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border-radius:20px;background:var(--soft);border-color:transparent;padding:14px 16px;margin-top:22px}
+</style>
+<main id="v-today" class="view wrap">
+  <div class="top"><span id="dateLine"></span><span class="chip" id="lessonChip">第31課</span></div>
+  <div class="greet"><img id="greetImg" src="img/m-wave.webp" alt="" width="96" height="96"><div class="bubble" id="greetText">いらっしゃいませ！</div></div>
+  <h1 style="font-size:34px;margin-top:6px">本日の お品書き</h1>
+  <div class="plate"><img src="img/tray.webp" alt="A tray of sakura mochi, dango and a bowl of matcha" width="1200" height="800"></div>
+  <div class="menu">
+    <div class="mi"><span><i class="dot d-new"></i><b>桜もち</b><em id="mNewSub">new cards</em></span><b class="n" id="mNew">0</b></div>
+    <div class="mi"><span><i class="dot d-recent"></i><b>三色だんご</b><em id="mRecSub">review</em></span><b class="n" id="mRec">0</b></div>
+    <div class="mi"><span><i class="dot d-old"></i><b>あんこ</b><em id="mOldSub">earlier lessons</em></span><b class="n" id="mOld">0</b></div>
+  </div>
+  <button class="pri" id="startBtn" style="width:100%;min-height:58px;font-size:18px;margin-top:16px">いただきます · Start</button>
+  <div class="side">
+    <button id="mixBtn"><b>抹茶ミックス</b><small>Mix all lessons, no hints which</small></button>
+    <button id="weakBtn"><b>苦手 Weak spots</b><small id="weakSub">Cards you keep missing</small></button>
+  </div>
+  <div class="sec">定着 How well each lesson is sticking</div>
+  <div id="lessonBars"></div>
+  <div class="sec">これから一週間 Next 7 days</div>
+  <div class="fc" id="forecast"></div>
+  <button class="snap" onclick="location.hash='#lessons'">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" style="flex:none;color:var(--matcha)"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+    <span><b>新メニュー · Finished a lesson?</b><br><span class="small mute">Photograph the pages and the cards are made for you.</span></span>
+  </button>
+</main>
+
+<style>
+.sess{min-height:100dvh;display:flex;flex-direction:column}
+.dots{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin:12px 0 16px}
+.dots i{width:11px;height:11px;border-radius:50%;opacity:.35}.dots i.done{opacity:1}.dots i.now{opacity:1;outline:2px solid var(--ink);outline-offset:2px}
+.bar1{height:6px;border-radius:3px;background:var(--line);margin:12px 0 16px}.bar1 s{display:block;height:100%;border-radius:3px;background:var(--matcha)}
+.card{position:relative;flex:1;background:var(--card);border-radius:28px;border:1px solid var(--line);padding:24px 20px;display:flex;flex-direction:column;gap:14px;min-height:420px;box-shadow:0 16px 30px -22px rgba(90,58,50,.6);animation:in .25s ease-out}
+@keyframes in{from{opacity:.3;transform:translateY(6px)}}
+.kind{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute)}
+.jp{font-family:"Kaisei Decol",serif;font-size:clamp(24px,7vw,29px);line-height:1.45}
+.cue{color:var(--matcha);font-weight:700}
+.ans{margin-top:auto;border-top:1px dashed var(--line);padding-top:12px}
+.yum{position:absolute;right:10px;top:-26px;display:flex;flex-direction:column;align-items:center;transform:rotate(6deg);animation:pop .3s ease-out}.yum span{background:var(--sakura);color:#3d2a24;font-weight:900;font-size:14px;padding:4px 12px;border-radius:999px;margin-top:-8px}
+@keyframes pop{from{transform:rotate(6deg) scale(1.6);opacity:0}}
+.grades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.grades button{min-height:62px;padding:4px;line-height:1.25;font-size:15px;border-radius:18px;font-weight:700}
+.grades small{display:block;font-size:12px;color:var(--mute);font-weight:500}
+.grades .g0{border-color:var(--sakura)}.grades .g2{background:var(--matcha);border-color:var(--matcha);color:light-dark(#fff,#1d1715)}.grades .g2 small{color:inherit;opacity:.85}
+.verdict{font-weight:700}.verdict.y{color:var(--matcha)}.verdict.n{color:var(--sakurad)}
+.heard{background:var(--soft);border-radius:14px;padding:10px 12px;min-height:44px}
+.listen{display:inline-flex;gap:6px;align-items:center;min-height:42px;padding:6px 14px;font-size:14px;align-self:flex-start}
+.listen svg{width:16px;height:16px}
+.micbig{width:88px;height:88px;border-radius:50%;border:0;background:var(--matcha);box-shadow:0 0 0 10px var(--matchal);display:flex;align-items:center;justify-content:center;align-self:center;padding:0}
+.micbig svg{width:34px;height:34px}
+.micbig[aria-pressed=true]{background:var(--sakurad);box-shadow:0 0 0 10px var(--sakura)}
+.mic[aria-pressed=true]{background:var(--sakurad);border-color:var(--sakurad);color:#fff}
+</style>
+<main id="v-session" class="view wrap sess hide">
+  <div class="row" style="justify-content:space-between"><button class="ghost" id="quitBtn" style="padding-left:0">‹ ひと休み</button><span id="sessCount" style="font-family:'Kaisei Decol',serif"></span></div>
+  <div id="sessProg"></div>
+  <div id="cardBox" style="flex:1;display:flex;flex-direction:column"></div>
+</main>
+
+<style>
+.gp{padding:20px;margin:14px 0;background:var(--card);border-radius:24px;border:1px solid var(--line)}
+.gp h3{font-size:21px}
+.pat{font-weight:900;font-size:17px;color:var(--matcha);margin:8px 0;background:var(--matchal);display:inline-block;padding:4px 12px;border-radius:12px}
+.ex{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.ex .t{flex:1}.ex b{display:block;font-weight:700;font-size:17px}
+.ex button{flex:none;min-height:40px;padding:4px 10px}
+.vl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.vl div{padding:6px 0;border-bottom:1px solid var(--line)}
+details{background:var(--soft);border-radius:20px;padding:12px 16px;margin-top:12px}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:6px;border-bottom:1px solid var(--line);text-align:left}
+@media(max-width:480px){.vl{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main id="v-learn" class="view wrap hide">
+  <div class="phead"><h1 style="font-size:32px">文法</h1><img src="img/m-read.webp" alt="" width="92" height="92"></div>
+  <p class="mute">Read a point, listen to the examples, then drill just that point.</p>
+  <select id="learnPick" aria-label="Lesson"></select>
+  <div id="learnBox"></div>
+</main>
+
+<style>
+.kl{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.ln{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:10px;padding:12px 14px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.ln .sp{font-weight:900;color:var(--mute)}
+.ln.me{background:var(--matchal);border-color:transparent}.ln.me .sp{color:var(--matcha)}
+.ln .jl{font-size:18px;font-weight:700}
+.ln.now{outline:3px solid var(--sakura)}
+.blur .jl{filter:blur(7px);user-select:none}
+</style>
+<main id="v-kaiwa" class="view wrap hide">
+  <div class="phead"><h1 style="font-size:28px" id="kTitle">会話</h1><img src="img/m-listen.webp" alt="" width="92" height="92"></div>
+  <p class="mute">Pick a role and say your lines out loud. Your partner's lines are read to you.</p>
+  <div class="row"><select id="kLesson" aria-label="Lesson" style="flex:1"></select><select id="kRole" aria-label="Your role" style="flex:1"></select></div>
+  <div class="row" style="margin-top:10px"><button id="kStart" class="pri" style="flex:1">Start role-play</button><button id="kAll">Listen to all</button></div>
+  <button id="kNext" class="pri hide" style="position:sticky;top:10px;z-index:2;width:100%;margin-top:10px">Next ›</button>
+  <div class="kl" id="kLines"></div>
+</main>
+
+<style>
+.prompt{background:var(--soft);border-radius:18px;padding:12px 14px;margin:12px 0;font-weight:700}
+.prompt .en{display:block;color:var(--mute);font-size:14px;font-weight:500}
+.fb{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:16px;margin-top:12px}
+.mine{display:flex;gap:8px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.mine .t{flex:1}
+</style>
+<main id="v-mine" class="view wrap hide">
+  <div class="phead"><h1 style="font-size:32px">作文</h1><img src="img/m-write.webp" alt="" width="92" height="92"></div>
+  <p class="mute">Sentences about your own life stick far better than the book's. Write or say one; Claude checks it and it joins your reviews.</p>
+  <select id="mPrompt" aria-label="Prompt"></select>
+  <div class="prompt" id="mPromptShow"></div>
+  <textarea id="mText" rows="3" placeholder="日本語で…" lang="ja"></textarea>
+  <div class="row" style="margin-top:10px"><button class="mic hide" id="mMic" aria-pressed="false">話す Speak</button><button class="pri" id="mCheck">添削 Check</button><button id="mSave">Save as is</button></div>
+  <div id="mFb"></div>
+  <div class="sec">My sentences</div>
+  <div id="mList"></div>
+</main>
+
+<style>
+.shop{position:relative;margin:12px -6px 0}.shop img{display:block;width:100%;height:auto;border-radius:20px}
+.shop span{position:absolute;left:26.6%;top:66%;transform:translate(-50%,-50%) rotate(-2deg);color:#f6f1e6;font-family:"Kaisei Decol",serif;font-size:clamp(11px,3.2vw,20px);text-align:center;line-height:1.2;width:12%}
+.thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
+.thumbs img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px}
+.pk{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.meter{height:8px;border-radius:4px;background:var(--line);display:flex;margin-top:6px;overflow:hidden}.meter i{display:block;height:100%}
+.drop{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;border:2px dashed var(--matcha);border-radius:24px;padding:26px 14px;text-align:center;cursor:pointer;background:var(--card)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--matcha);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{background:var(--soft);border-radius:999px;padding:2px 10px;font-size:14px}
+</style>
+<main id="v-lessons" class="view wrap hide">
+  <h1 style="font-size:32px">課 Lessons</h1>
+  <div class="shop"><img src="img/shop.webp" alt="The café shopfront: the mascot holds up new cards beside a display of wagashi" width="1400" height="788"><span id="shopBoard">新メニュー</span></div>
+  <div class="sec" style="margin-top:10px">新メニュー · Add a lesson</div>
+  <label class="drop"><input type="file" id="pics" accept="image/*" multiple>
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" style="color:var(--matcha)"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+    <b>Photograph or choose the lesson pages</b><span class="small mute">文型 · 例文 · 会話 · 練習 · 問題 — up to 14 photos</span></label>
+  <div class="thumbs" id="thumbs"></div>
+  <button class="pri hide" id="extractBtn" style="width:100%">Make the cards</button>
+  <div id="exOut"></div>
+  <div class="sec">My lessons</div>
+  <div id="pkList"></div>
+  <details><summary>Settings</summary>
+    <div class="row" style="margin-top:8px"><label for="setNew" style="flex:1">New cards per day</label><input id="setNew" type="number" min="0" max="60" style="width:6em"></div>
+    <div class="row" style="margin-top:8px"><label for="setSize" style="flex:1">Max cards per review</label><input id="setSize" type="number" min="5" max="100" style="width:6em"></div>
+    <div class="row" style="margin-top:8px"><label for="setOld" style="flex:1">Share kept for earlier lessons</label><select id="setOld" style="width:7em"><option value="0.2">20%</option><option value="0.3">30%</option><option value="0.4">40%</option><option value="0.5">50%</option></select></div>
+    <div class="row" style="margin-top:8px"><label for="setName" style="flex:1">Your name</label><input id="setName" type="text" style="width:10em"></div>
+    <div class="row" style="margin-top:8px"><label for="setPass" style="flex:1">App passcode</label><input id="setPass" type="password" autocomplete="off" style="width:10em"></div>
+  </details>
+  <details><summary>Backup and reset</summary>
+    <p class="small mute">Progress lives on this device. Copy a backup now and then, or to move to another device.</p>
+    <div class="row"><button id="bkCopy">Copy backup</button><button id="rsBtn">Reset progress…</button></div>
+    <textarea id="bkIn" rows="3" placeholder="Paste a backup to restore" style="margin-top:8px"></textarea>
+    <div class="row" style="margin-top:8px"><button id="bkLoad">Restore backup</button></div>
+    <div id="rsConfirm" class="hide row" style="margin-top:8px"><span>Erase all progress?</span><button class="pri" id="rsYes">Yes, erase</button><button id="rsNo">Cancel</button></div>
+  </details>
+</main>
+
+<style>
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60px;text-decoration:none;color:var(--mute);font-size:11px}
+nav.tabs a b{font-size:16px}
+nav.tabs a[aria-current=page]{color:var(--matcha)}
+.sessmode nav.tabs{display:none}
+</style>
+<nav class="tabs" aria-label="Sections">
+  <a href="#today"><b>今日</b>Today</a><a href="#learn"><b>文法</b>Grammar</a><a href="#kaiwa"><b>会話</b>Kaiwa</a><a href="#mine"><b>作文</b>Mine</a><a href="#lessons"><b>課</b>Lessons</a>
+</nav>
+<button class="askfab" id="askFab"><img src="img/m-think.webp" alt="" width="44" height="44"><span id="askLabel">Ask Matcha</span></button>
+<style>
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(40,28,22,.35);display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{width:100%;max-width:620px;height:min(86dvh,760px);background:var(--bg);border-radius:28px 28px 0 0;display:flex;flex-direction:column;padding:14px 16px calc(12px + env(safe-area-inset-bottom))}
+.sh-top{display:flex;align-items:center;gap:10px}.sh-top img{width:56px;height:56px}
+.msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:12px 2px}
+.msg{max-width:88%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;line-height:1.55}
+.msg.u{align-self:flex-end;background:var(--matcha);color:light-dark(#fff,#1d1715);border-bottom-right-radius:6px}
+.msg.a{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+.sugs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}.sugs button{flex:none;min-height:38px;font-size:14px;background:var(--soft);border-color:transparent}
+.askrow{display:flex;gap:8px}.askrow textarea{flex:1;resize:none;min-height:48px;max-height:120px}
+.askrow button{flex:none}
+</style>
+<div class="sheet hide" id="askSheet" role="dialog" aria-modal="true" aria-labelledby="askTitle"><div>
+  <div class="sh-top"><img src="img/m-think.webp" alt="" width="56" height="56"><div style="flex:1"><b id="askTitle">Ask Matcha</b><div class="small mute" id="askCtx">About your lessons</div></div><button class="ghost" id="askClear">Clear</button><button id="askClose" aria-label="Close">✕</button></div>
+  <div class="msgs" id="msgs" aria-live="polite"></div>
+  <div class="sugs" id="sugs"></div>
+  <div class="askrow"><button class="mic hide" id="askMic" aria-pressed="false" aria-label="Speak">話す</button><textarea id="askIn" rows="1" placeholder="Ask anything…" lang="ja"></textarea><button class="pri" id="askSend">送る</button></div>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="l31.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const today=()=>ymd(new Date());
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
+const norm=s=>String(s||"").replace(/[\s　。、．，,.!！?？「」（）()…～]|\[な\]/g,"");
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2600)};
+const num=id=>parseInt(String(id).replace(/\D/g,""))||0;
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>';
+const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const listenBtn=(t,l="聞く Listen")=>`<button class="listen" data-say="${esc(t)}">${SPK}${l}</button>`;
+const SWEET={new:"桜もち",recent:"三色だんご",old:"あんこ",mix:"抹茶"};
+const MASCOT="Matcha";
+const img=(n,a="",s=96)=>`<img src="img/m-${n}.webp" alt="${esc(a)}" width="${s}" height="${s}" style="width:${s}px;height:${s}px">`;
+
+/* ---------- state (this device) ---------- */
+const LS="wasurenai-v2";
+const DEF={newPerDay:15,size:25,pass:"",oldShare:0.3,name:"Hoàng Anh"};
+let S={srs:{},days:[],newDay:{d:"",n:0},mine:[],packs:[],settings:{...DEF}};
+try{const raw=localStorage.getItem(LS);if(raw){const v=JSON.parse(raw);S=Object.assign(S,v);S.settings=Object.assign({...DEF},v.settings||{})}}catch(e){}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast("Couldn't save on this device")}}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+
+/* ---------- items ---------- */
+let ITEMS={},ORDER=[];
+const packs=()=>[window.L31,...(S.packs||[]).filter(p=>p.id!=="L31")].sort((a,b)=>num(a.id)-num(b.id));
+const latest=()=>packs().slice(-1)[0];
+function rebuild(){
+  ITEMS={};ORDER=[];
+  for(const p of packs()){
+    const q={v:[],c:[],s:[],z:[],x:[]};
+    (p.vocab||[]).forEach((x,i)=>q.v.push({id:p.id+":v:"+i,k:"v",p:p.id,g:"v",d:x}));
+    (p.conj||[]).forEach((x,i)=>q.c.push({id:p.id+":c:"+i,k:"c",p:p.id,g:p.id==="L31"?"g1":"c",d:x}));
+    (p.speak||[]).forEach((x,i)=>q.s.push({id:p.id+":s:"+i,k:"s",p:p.id,g:x[0],d:x}));
+    (p.cloze||[]).forEach((x,i)=>q.z.push({id:p.id+":z:"+i,k:"z",p:p.id,g:x[0],d:x}));
+    (p.mix||[]).forEach((x,i)=>q.x.push({id:p.id+":x:"+i,k:"s",p:p.id,g:"mix",mix:true,d:["mix",x[0],x[1],x[2],x[3]]}));
+    const pat=["c","v","v","s","c","v","z","s","x"];let i=0;
+    while(q.v.length+q.c.length+q.s.length+q.z.length+q.x.length){const it=q[pat[i++%pat.length]].shift();if(it){ITEMS[it.id]=it;ORDER.push(it.id)}}
+  }
+  (S.mine||[]).forEach(m=>{const it={id:"me:"+m.ts,k:"m",p:"me",g:"m",d:m};ITEMS[it.id]=it;ORDER.push(it.id)});
+}
+const isOld=it=>it.p!=="me"&&it.p!==latest().id;
+const strength=id=>Math.min(1,((S.srs[id]&&S.srs[id].iv)||0)/21);
+
+/* ---------- spaced repetition ---------- */
+function next(st,q){
+  st=Object.assign({r:0,iv:0,ef:2.4,lp:0},st||{});
+  if(q===0){st.r=0;st.iv=0;st.ef=Math.max(1.3,st.ef-0.2);st.lp++}
+  else{
+    if(st.r===0)st.iv=[0,1,1,3][q];
+    else if(st.r===1)st.iv=[0,2,3,6][q];
+    else st.iv=Math.max(st.iv+1,Math.round(st.iv*(q===1?1.2:q===2?st.ef:st.ef*1.35)));
+    st.ef=Math.max(1.3,st.ef+(q===1?-0.15:q===3?0.15:0));st.r++;
+  }
+  st.due=addDays(st.iv);return st;
+}
+const ivLabel=n=>n===0?"10分":n<30?n+"日":Math.round(n/30)+"ヶ月";
+function newLeft(){const t=today();if(S.newDay.d!==t)S.newDay={d:t,n:0};return Math.max(0,(+S.settings.newPerDay||0)-S.newDay.n)}
+const dueList=()=>{const t=today();return ORDER.filter(id=>S.srs[id]&&S.srs[id].due<=t)};
+const weakList=()=>ORDER.filter(id=>{const s=S.srs[id];return s&&(s.lp>=2||s.ef<1.9)});
+function streak(){const set=new Set(S.days);let n=0,d=new Date();if(!set.has(ymd(d)))d.setDate(d.getDate()-1);while(set.has(ymd(d))){n++;d.setDate(d.getDate()-1)}return n}
+
+/* Today's plan: new (sakura), recent review (dango), earlier lessons (anko) with a guaranteed share. */
+function plan(){
+  const size=+S.settings.size||25,L=latest().id,t=today();
+  const due=dueList().sort((a,b)=>S.srs[a].due<S.srs[b].due?-1:1);
+  const recent=due.filter(id=>!isOld(ITEMS[id])),oldDue=due.filter(id=>isOld(ITEMS[id]));
+  const hasOld=packs().length>1;
+  const oldQuota=hasOld?Math.max(3,Math.round(size*(+S.settings.oldShare||.3))):0;
+  let old=oldDue.slice();
+  if(hasOld&&old.length<Math.min(4,oldQuota)){ // おさらい: pull weak earlier-lesson cards a little early
+    const extra=ORDER.filter(id=>isOld(ITEMS[id])&&S.srs[id]&&S.srs[id].due>t&&S.srs[id].iv<21&&!old.includes(id)).sort((a,b)=>strength(a)-strength(b));
+    old=old.concat(extra.slice(0,Math.min(4,oldQuota)-old.length));
+  }
+  const unseen=ORDER.filter(id=>!S.srs[id]);
+  const nw=[...unseen.filter(id=>ITEMS[id].p===L),...unseen.filter(id=>ITEMS[id].p!==L)].slice(0,Math.min(newLeft(),Math.ceil(size*.4)));
+  const room=size-nw.length;
+  const takeOld=old.slice(0,Math.min(old.length,Math.max(Math.min(oldQuota,room),room-recent.length)));
+  const takeRec=recent.slice(0,Math.max(0,room-takeOld.length));
+  return {nw,takeRec,takeOld};
+}
+
+/* ---------- today ---------- */
+function renderToday(){
+  const d=new Date(),st=streak();
+  $("#dateLine").textContent=`${d.getMonth()+1}月${d.getDate()}日 ${"日月火水木金土"[d.getDay()]}曜日`+(st?` · ${st}日連続`:"");
+  const L=latest();$("#lessonChip").textContent=L.title;
+  const p=plan(),ps=packs();
+  $("#mNew").textContent=p.nw.length;$("#mRec").textContent=p.takeRec.length;$("#mOld").textContent=p.takeOld.length;
+  $("#mNewSub").textContent=p.nw.length?"new from "+[...new Set(p.nw.map(id=>ITEMS[id].p))].map(x=>ps.find(q=>q.id===x)?.title||"").join("・"):"no new today";
+  $("#mRecSub").textContent="review · "+L.title+" & mine";
+  $("#mOldSub").textContent=ps.length>1?"earlier lessons "+ps[0].title.replace("課","")+"–"+ps[ps.length-2].title:"appears once you add lesson 32";
+  const tot=p.nw.length+p.takeRec.length+p.takeOld.length;
+  $("#greetText").textContent=tot?`${S.settings.name||""}さん、今日は${tot}枚！`:"ごちそうさま！また明日ね。";
+  $("#greetImg").src=tot?"img/m-wave.webp":"img/m-sleep.webp";
+  $("#startBtn").disabled=!tot;$("#startBtn").textContent=tot?`いただきます · Start ${tot}`:"ごちそうさま · All done today";
+  const w=weakList().length;$("#weakSub").textContent=w?w+" cards you keep missing":"None yet — nice";$("#weakBtn").disabled=!w;
+  $("#mixBtn").disabled=Object.keys(S.srs).filter(id=>ITEMS[id]).length<8;
+  $("#lessonBars").innerHTML=ps.map(pk=>{const ids=ORDER.filter(id=>ITEMS[id].p===pk.id);const sc=ids.length?Math.round(ids.reduce((a,id)=>a+strength(id),0)/ids.length*100):0;
+    return `<div class="lb"><span>${esc(pk.title)}</span><i><s style="width:${sc}%"></s></i><span>${sc}%</span></div>`}).join("");
+  const days=[...Array(7)].map((_,i)=>{const dd=addDays(i);return{n:ORDER.filter(id=>S.srs[id]&&(i===0?S.srs[id].due<=dd:S.srs[id].due===dd)).length,w:i===0?"今日":"日月火水木金土"[new Date(Date.now()+i*864e5).getDay()]}});
+  const mx=Math.max(1,...days.map(x=>x.n));
+  $("#forecast").innerHTML=days.map(x=>`<div><span>${x.n}</span><i style="height:${Math.round(x.n/mx*60)}%"></i><span>${x.w}</span></div>`).join("");
+}
+
+/* ---------- session ---------- */
+let Q=[],qi=0,done=0,cur=null,revealed=false,mode="today";
+function go(items,m){Q=items;qi=0;done=0;mode=m;if(!Q.length){toast("Nothing here yet");return}location.hash="#session"}
+function startToday(){
+  const p=plan();
+  const rev=shuffle([...p.takeRec.map(id=>({it:ITEMS[id],b:"recent"})),...p.takeOld.map(id=>({it:ITEMS[id],b:"old"}))]);
+  p.nw.forEach((id,i)=>rev.splice(Math.min(rev.length,i*2+1),0,{it:ITEMS[id],b:"new"}));
+  go(rev,"today");
+}
+function startMix(){
+  const seen=ORDER.filter(id=>S.srs[id]&&ITEMS[id].k!=="v");
+  const pool=shuffle(seen.slice()).sort((a,b)=>strength(a)-strength(b)+(Math.random()-.5)*.4);
+  const pick=[],per={};
+  for(const id of pool){const p=ITEMS[id].p;if((per[p]||0)>=6)continue;per[p]=(per[p]||0)+1;pick.push(id);if(pick.length>=15)break}
+  ORDER.filter(id=>ITEMS[id].mix&&!pick.includes(id)).slice(0,4).forEach(id=>pick.push(id));
+  go(shuffle(pick).map(id=>({it:ITEMS[id],b:"mix"})),"mix");
+}
+function startWeak(){go(shuffle(weakList()).slice(0,20).map(id=>({it:ITEMS[id],b:isOld(ITEMS[id])?"old":"recent"})),"weak")}
+function startDrill(p,g){go(shuffle(ORDER.filter(id=>ITEMS[id].p===p&&ITEMS[id].g===g)).slice(0,15).map(id=>({it:ITEMS[id],b:"recent"})),"drill")}
+const conjHint=d=>typeof d[4]==="number"?(d[4]===1?"意向形 · Group I: i-sound → o-sound + う":d[4]===2?"意向形 · Group II: ます → よう":"意向形 · irregular: します→しよう, きます→こよう"):String(d[4]||"");
+const titleOf=id=>(packs().find(p=>p.id===id)||{}).title||"";
+function renderProg(){
+  const box=$("#sessProg");
+  if(Q.length<=32)box.innerHTML=`<div class="dots">${Q.map((q,i)=>`<i class="d-${q.b} ${i<qi?"done":""} ${i===qi?"now":""}"></i>`).join("")}</div>`;
+  else box.innerHTML=`<div class="bar1"><s style="width:${Math.round(qi/Q.length*100)}%"></s></div>`;
+  $("#sessCount").textContent=qi<Q.length?(qi+1)+" / "+Q.length:"";
+}
+function renderCard(){
+  const box=$("#cardBox");stopRec();renderProg();
+  if(qi>=Q.length){
+    const left=dueList().length;
+    box.innerHTML=`<div class="card" style="align-items:center;justify-content:center;text-align:center">${img("trophy","",150)}<div style="font-family:'Kaisei Decol',serif;font-size:56px;color:var(--matcha);line-height:1">${done}</div><h2 style="font-size:26px">ごちそうさまでした</h2><p class="mute">${done} cards done.${left?" "+left+" still due today.":" Nothing else due today."}</p><button class="pri" onclick="location.hash='#today'">今日へ戻る</button></div>`;return;
+  }
+  cur=Q[qi];revealed=false;
+  const it=cur.it,d=it.d,isNew=!S.srs[it.id],hideL=mode==="mix";
+  let kind="",front="",back="",input="",mic=false;
+  if(it.k==="v"){
+    it.dir=it.dir||(Math.random()<.5?"r":"p");
+    if(it.dir==="r"){kind="単語 · 意味は？";front=`<div class="jp">${esc(d[0])}</div>`;back=`<div style="font-size:20px;font-weight:700">${esc(d[1])}</div><div>${esc(d[2])}</div>${listenBtn(d[1])}`}
+    else{kind="単語 · 日本語で言って";front=`<div style="font-size:24px;font-weight:900">${esc(d[2])}</div><div class="small mute">Say it out loud first</div>`;back=`<div class="jp">${esc(d[0])}</div><div>${esc(d[1])}</div>${listenBtn(d[1])}`;mic=true}
+  }else if(it.k==="c"){
+    const h=conjHint(d),name=h.split("·")[0].trim();
+    kind="活用 · "+name;
+    front=`<div class="jp">${esc(d[1])}</div><div class="small mute">${esc(d[0])} → ${esc(name)}?</div>`;input="Type it, or say it and tap Show";
+    back=`<div class="jp">${esc(d[3])}</div><div>${esc(d[2])}</div><div class="small mute">${esc(h)}</div>${listenBtn(d[2])}`;
+  }else if(it.k==="s"){
+    kind=it.mix?"混ぜ · Which grammar fits?":"話す · 声に出して";mic=true;
+    front=`<div class="jp">${esc(d[1])}</div><div>ヒント：<span class="cue">${esc(d[2])}</span></div>${listenBtn(d[1])}`;
+    back=`<div class="small mute">答え</div><div class="jp" style="font-size:22px">${esc(d[3])}</div>${it.mix&&d[4]?`<div class="small mute">${esc(d[4])}</div>`:""}${listenBtn(d[3])}`;
+  }else if(it.k==="z"){
+    kind="穴埋め · Fill in";
+    front=`<div class="jp" style="font-size:22px">${esc(d[1])}<u>　？　</u>${esc(d[3])}</div><div class="small mute">Change: ${esc(d[4])}</div>`;input="Your answer";
+    back=`<div class="jp" style="font-size:22px">${esc(d[1])}<span class="cue">${esc(d[2])}</span>${esc(d[3])}</div>${listenBtn(d[1]+d[2]+d[3])}`;
+  }else{
+    kind="作文 · 日本語で言って";mic=true;
+    front=`<div style="font-size:22px;font-weight:900">${esc(d.en||d.prompt)}</div><div class="small mute">${esc(d.prompt||"")}</div>`;
+    back=`<div class="jp" style="font-size:22px">${esc(d.jp)}</div>${d.kana?`<div class="small mute">${esc(d.kana)}</div>`:""}${listenBtn(d.jp)}`;
+  }
+  const lesson=it.p==="me"?"mine":titleOf(it.p);
+  const micUi=mic&&SR?`<button class="micbig" id="cMic" aria-pressed="false" aria-label="Speak your answer">${MIC}</button><div class="heard hide" id="heard"></div>`:"";
+  box.innerHTML=`<div class="card"><div class="kind"><i class="dot d-${cur.b}"></i>${SWEET[cur.b]} · ${kind}${hideL?"":" · "+esc(lesson)}${isNew?" · 新":""}</div>${front}${micUi}
+  ${input?`<input id="cIn" placeholder="${input}" autocomplete="off" autocapitalize="off" spellcheck="false" lang="ja"><div class="verdict" id="verdict"></div>`:""}
+  <div class="ans hide" id="ans">${hideL?`<div class="small mute">from ${esc(lesson)}</div>`:""}${back}</div></div>
+  <div id="ctl" style="margin-top:14px"><button class="pri" id="showBtn" style="width:100%;min-height:56px">${input?"確認 Check":"答えを見る Show"}</button></div>`;
+  const inp=$("#cIn");if(inp)inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();reveal()}});
+}
+function answersFor(it){const d=it.d;return it.k==="c"?[d[2],d[3]]:it.k==="z"?[d[2]]:it.k==="s"?[d[3]]:it.k==="v"?[d[0],d[1]]:[d.jp,d.kana]}
+function reveal(){
+  if(revealed)return;revealed=true;stopRec();
+  const it=cur.it,inp=$("#cIn"),heard=$("#heard");let sug=-1,good=false;
+  const match=v=>answersFor(it).some(x=>x&&norm(x)===norm(v));
+  if(inp&&norm(inp.value)){good=match(inp.value);$("#verdict").textContent=good?"正解！":"惜しい — compare below";$("#verdict").className="verdict "+(good?"y":"n");sug=good?2:0}
+  else if(heard&&norm(heard.textContent)){good=match(heard.textContent);if(good)sug=2}
+  $("#ans").classList.remove("hide");
+  if(good)$(".card").insertAdjacentHTML("beforeend",`<div class="yum">${img("cheer","",72)}<span>おいしい!</span></div>`);
+  $("#ans").insertAdjacentHTML("beforeend",`<button class="listen" data-ask="card" style="margin-top:8px">${img("think","",28)}Ask ${MASCOT} about this</button>`);
+  const st=S.srs[it.id],lab=["もう一度","難しい","良い","簡単"];
+  $("#ctl").innerHTML=`<div class="grades">${lab.map((l,q)=>`<button class="g${q}" data-g="${q}" ${q===sug?'style="outline:3px solid var(--ink);outline-offset:2px"':""}>${l}<small>${ivLabel(next(st,q).iv)}</small></button>`).join("")}</div>`;
+}
+function onGrade(q){
+  const it=cur.it;if(!S.srs[it.id]&&mode==="today"){newLeft();S.newDay.n++}
+  S.srs[it.id]=next(S.srs[it.id],q);
+  const t=today();if(!S.days.includes(t)){S.days.push(t);S.days=S.days.slice(-400)}
+  save();done++;
+  if(q===0)Q.splice(Math.min(Q.length,qi+4),0,{...cur});
+  qi++;renderCard();
+}
+
+/* ---------- speech out / in ---------- */
+let jaVoice=null;
+function pickVoice(){try{const vs=speechSynthesis.getVoices();jaVoice=vs.find(v=>/ja[-_]JP/i.test(v.lang)&&/Kyoko|O-ren|Google|Siri/i.test(v.name))||vs.find(v=>/^ja/i.test(v.lang))||null}catch(e){}}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+function say(t,onend){
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/[\s　]+/g,""));u.lang="ja-JP";if(jaVoice)u.voice=jaVoice;u.rate=.9;if(onend){u.onend=onend;u.onerror=onend}speechSynthesis.speak(u)}
+  catch(e){toast("Audio isn't available in this browser");onend&&onend()}
+}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition||null;
+let rec=null,recBtn=null;
+function setRecBtn(b,on){if(!b)return;b.setAttribute("aria-pressed",on?"true":"false");if(!b.classList.contains("micbig")){b.dataset.l=b.dataset.l||b.textContent;b.textContent=on?"止める Stop":b.dataset.l}}
+function stopRec(){try{rec&&rec.stop()}catch(e){}rec=null;setRecBtn(recBtn,false);recBtn=null}
+function startRec(btn,onText){
+  if(!SR)return;if(rec){stopRec();return}
+  rec=new SR();rec.lang="ja-JP";rec.interimResults=true;rec.continuous=false;recBtn=btn;setRecBtn(btn,true);
+  rec.onresult=e=>{let s="";for(const r of e.results)s+=r[0].transcript;onText(s)};
+  rec.onerror=e=>{if(e.error==="not-allowed")toast("Allow the microphone to practise speaking");stopRec()};
+  rec.onend=()=>{rec=null;setRecBtn(recBtn,false);recBtn=null};
+  try{rec.start()}catch(e){stopRec()}
+}
+
+/* ---------- grammar ---------- */
+function renderLearn(){
+  const ps=packs(),sel=$("#learnPick"),keep=sel.value||latest().id;
+  sel.innerHTML=ps.map(p=>`<option value="${esc(p.id)}">${esc(p.title)} · ${esc(p.sub||"")}</option>`).join("");sel.value=keep;
+  const p=ps.find(x=>x.id===sel.value)||latest();let h="";
+  for(const g of p.grammar||[]){
+    const n=ORDER.filter(id=>ITEMS[id].p===p.id&&ITEMS[id].g===g.id).length;
+    h+=`<section class="gp"><h3>${esc(g.t)}</h3><div class="pat">${esc(g.pat)}</div><p><b>Meaning.</b> ${esc(g.mean)}</p><p><b>Form.</b> ${esc(g.form)}</p>${g.note?`<p class="small mute">${esc(g.note)}</p>`:""}
+    ${(g.ex||[]).map(e=>`<div class="ex"><div class="t"><b>${esc(e[0])}</b><span class="small mute">${esc(e[1])}</span></div><button class="listen" data-say="${esc(e[0])}" aria-label="Listen">${SPK}</button></div>`).join("")}
+    ${n?`<button class="pri" data-drill="${esc(p.id)}|${esc(g.id)}" style="margin-top:10px">この文法を練習 · ${n}</button>`:""}</section>`;
+  }
+  if((p.conj||[]).length)h+=`<details><summary>活用表 Conjugation · ${p.conj.length}</summary><table><tr><th>From</th><th>To</th></tr>${p.conj.map(c=>`<tr><td>${esc(c[1])}</td><td><b>${esc(c[3])}</b></td></tr>`).join("")}</table><button class="pri" data-drill="${esc(p.id)}|${p.id==="L31"?"g1":"c"}" style="margin-top:10px">Drill verb forms</button></details>`;
+  if((p.vocab||[]).length)h+=`<details><summary>単語 Vocabulary · ${p.vocab.length}</summary><div class="vl">${p.vocab.map(v=>`<div><b>${esc(v[0])}</b> <span class="small mute">${esc(v[1])}</span><br><span class="small">${esc(v[2])}</span></div>`).join("")}</div><button class="pri" data-drill="${esc(p.id)}|v" style="margin-top:10px">Drill words</button></details>`;
+  if((p.mix||[]).length)h+=`<details><summary>混ぜ Mixed with earlier lessons · ${p.mix.length}</summary>${p.mix.map(m=>`<div class="ex"><div class="t"><b>${esc(m[2])}</b><span class="small mute">${esc(m[0])} · ${esc(m[3]||"")}</span></div></div>`).join("")}<button class="pri" data-drill="${esc(p.id)}|mix" style="margin-top:10px">Drill the mix</button></details>`;
+  $("#learnBox").innerHTML=h;
+}
+
+/* ---------- kaiwa ---------- */
+let kStep=-1,kRole="",kHidden=false;
+const kPack=()=>packs().find(p=>p.id===$("#kLesson").value&&p.kaiwa)||packs().filter(p=>p.kaiwa).slice(-1)[0];
+function renderKaiwa(){
+  const withK=packs().filter(p=>p.kaiwa&&p.kaiwa.lines);
+  if($("#kLesson").options.length!==withK.length){const v=$("#kLesson").value;$("#kLesson").innerHTML=withK.map(p=>`<option value="${esc(p.id)}">${esc(p.title)}</option>`).join("");$("#kLesson").value=v||withK.slice(-1)[0].id}
+  const k=kPack().kaiwa;$("#kTitle").textContent=k.title;
+  const roles=k.roles&&k.roles.length?k.roles:[...new Set(k.lines.map(l=>l[0]))];
+  if([...$("#kRole").options].map(o=>o.value).join()!==roles.join())$("#kRole").innerHTML=roles.map(r=>`<option value="${esc(r)}">I'm ${esc(r)}</option>`).join("");
+  $("#kLines").innerHTML=k.lines.map((l,i)=>{const me=kStep>=0&&l[0]===kRole,hid=me&&(i>kStep||(i===kStep&&kHidden));
+    return `<div class="ln ${me?"me":""} ${i===kStep?"now":""} ${hid?"blur":""}"><span class="sp">${esc(l[0])}</span><div><div class="jl">${esc(l[1])}</div><div class="small mute">${esc(l[2])}</div>${hid?"":`<button class="listen" data-say="${esc(l[1])}" style="margin-top:6px">${SPK}聞く</button>`}</div></div>`}).join("");
+  const nb=$("#kNext");
+  if(kStep<0)nb.classList.add("hide");else{nb.classList.remove("hide");nb.textContent=kStep>=k.lines.length?"もう一度 Again":kHidden?"Reveal my line":"Next ›"}
+  const now=document.querySelector(".ln.now");if(now)now.scrollIntoView({block:"center",behavior:"smooth"});
+}
+function kAdvance(){
+  const k=kPack().kaiwa;
+  if(kStep>=k.lines.length){kStep=-1;renderKaiwa();return}
+  if(kHidden){kHidden=false;say(k.lines[kStep][1]);renderKaiwa();return}
+  kStep++;if(kStep>=k.lines.length){renderKaiwa();toast("お疲れさまでした！");return}
+  const l=k.lines[kStep];
+  if(l[0]===kRole){kHidden=true;renderKaiwa()}else{kHidden=false;renderKaiwa();say(l[1])}
+}
+
+/* ---------- api ---------- */
+async function api(path,body){
+  const r=await fetch(path,{method:"POST",headers:{"content-type":"application/json","x-passcode":S.settings.pass||""},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({error:"The server didn't answer (it may have timed out). Try fewer photos."}));
+  if(r.status===401){location.hash="#lessons";setTimeout(()=>{document.querySelector("details").open=true;$("#setPass").focus()},200);throw new Error("Enter your app passcode in Settings first.")}
+  if(!r.ok)throw new Error(j.error||"Something went wrong");
+  return j;
+}
+
+/* ---------- mine ---------- */
+let lastFb=null;
+const prompts=()=>packs().flatMap(p=>(p.prompts||[]).map(x=>({jp:x[0],en:x[1],p})));
+function renderMine(){
+  const ps=prompts();
+  if($("#mPrompt").options.length!==ps.length)$("#mPrompt").innerHTML=ps.map((p,i)=>`<option value="${i}">${esc(p.p.title)} · ${esc(p.en)}</option>`).join("");
+  const p=ps[+$("#mPrompt").value||0];$("#mPromptShow").innerHTML=p?`${esc(p.jp)}<span class="en">${esc(p.en)}</span>`:"";
+  $("#mMic").classList.toggle("hide",!SR);
+  $("#mList").innerHTML=(S.mine||[]).length?S.mine.slice().reverse().map(m=>`<div class="mine"><div class="t"><b>${esc(m.jp)}</b><div class="small mute">${esc(m.en||m.prompt||"")}</div></div><button class="listen" data-say="${esc(m.jp)}" aria-label="Listen">${SPK}</button><button class="ghost" data-del="${m.ts}" aria-label="Delete">✕</button></div>`).join(""):`<p class="mute">None yet. Your first one becomes a review card straight away.</p>`;
+}
+async function checkMine(){
+  const txt=$("#mText").value.trim();if(!txt){toast("Write a sentence first");return}
+  const p=prompts()[+$("#mPrompt").value||0];
+  $("#mFb").innerHTML=`<div class="fb"><span class="spin"></span>添削中…</div>`;$("#mCheck").disabled=true;
+  try{
+    const r=await api("/api/check",{text:txt,prompt:p?p.jp+" ("+p.en+")":"",grammar:p?(p.p.grammar||[]).map(g=>g.pat).join("; "):""});
+    lastFb={jp:String(r.corrected||txt),kana:String(r.kana||""),en:String(r.english||"")};
+    $("#mFb").innerHTML=`<div class="fb"><div class="verdict ${r.ok?"y":"n"}">${r.ok?"自然です！ Natural and correct":"こう言うと自然 · Suggested"}</div><div class="jp" style="font-size:21px">${esc(lastFb.jp)}</div><div class="small mute">${esc(lastFb.kana)}</div><div>${esc(lastFb.en)}</div>${(r.notes||[]).length?`<ul>${r.notes.map(n=>`<li class="small">${esc(n)}</li>`).join("")}</ul>`:""}<div class="row">${listenBtn(lastFb.jp)}<button class="pri" id="mSaveFb">Save this version</button></div></div>`;
+  }catch(e){$("#mFb").innerHTML=`<div class="fb">${esc(e.message)}</div>`}
+  $("#mCheck").disabled=false;
+}
+function saveMine(fromFb){
+  const p=prompts()[+$("#mPrompt").value||0];
+  const m=fromFb&&lastFb?{jp:lastFb.jp,kana:lastFb.kana,en:lastFb.en,prompt:p?p.en:""}:{jp:$("#mText").value.trim(),kana:"",en:"",prompt:p?p.en:""};
+  if(!m.jp){toast("Write a sentence first");return}
+  m.ts=Date.now();S.mine=(S.mine||[]).concat(m);save();rebuild();
+  $("#mText").value="";$("#mFb").innerHTML="";lastFb=null;renderMine();toast("Saved — it joins your reviews");
+}
+
+/* ---------- lessons from photos ---------- */
+let photos=[],pending=null;
+function shrink(file){return new Promise((ok,no)=>{const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{const m=1568,s=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);ok(c.toDataURL("image/jpeg",.78))};
+  img.onerror=()=>{URL.revokeObjectURL(url);no(new Error("Couldn't read "+file.name))};img.src=url})}
+async function addPhotos(files){
+  for(const f of files){if(photos.length>=14){toast("14 photos at most");break}try{photos.push(await shrink(f))}catch(e){toast(e.message)}}
+  renderPhotos();
+}
+function renderPhotos(){
+  $("#thumbs").innerHTML=photos.map((p,i)=>`<div style="position:relative"><img src="${p}" alt="Page ${i+1}"><button class="ghost" data-rmph="${i}" aria-label="Remove photo" style="position:absolute;top:2px;right:2px;min-height:32px;padding:0 10px;background:var(--card)">✕</button></div>`).join("");
+  $("#extractBtn").classList.toggle("hide",!photos.length);$("#extractBtn").textContent=`Make the cards from ${photos.length} photo${photos.length>1?"s":""}`;
+}
+async function extract(){
+  const b=$("#extractBtn");b.disabled=true;
+  let t=0;const tick=setInterval(()=>{t++;$("#exOut").innerHTML=`<div class="row" style="margin-top:10px;flex-wrap:nowrap">${img("laptop","",84)}<p><span class="spin"></span>${MASCOT} is reading the pages and writing your cards… ${t}s<br><span class="small mute">Usually 1–3 minutes. Keep this screen open.</span></p></div>`},1000);
+  try{
+    const prior=packs().map(p=>({id:p.id,title:p.title,grammar:(p.grammar||[]).map(g=>g.pat)}));
+    const {pack}=await api("/api/extract",{images:photos.map(p=>p.split(",")[1]),prior});
+    pending=pack;showPending();
+  }catch(e){$("#exOut").innerHTML=`<p class="verdict n">${esc(e.message)}</p>`}
+  clearInterval(tick);b.disabled=false;
+}
+function showPending(){
+  const p=pending,c=k=>(p[k]||[]).length;
+  const exists=packs().some(x=>x.id===p.id);
+  $("#exOut").innerHTML=`<div class="fb"><div class="phead"><h2 style="font-size:24px">${esc(p.title)}</h2>${img("cards","",84)}</div><div class="small mute">${esc(p.sub||"")}</div>
+  <p class="small">${c("grammar")} grammar points · ${c("vocab")} words · ${c("conj")} verb drills · ${c("speak")} speaking · ${c("cloze")} fill-ins · ${c("mix")} mixed with earlier lessons · ${p.kaiwa?(p.kaiwa.lines||[]).length+" dialogue lines":"no dialogue"}</p>
+  ${(p.grammar||[]).map(g=>`<div><b>${esc(g.pat||g.t)}</b> <span class="small mute">${esc(g.mean)}</span></div>`).join("")}
+  <div class="chips" style="margin-top:10px">${(p.vocab||[]).slice(0,24).map(v=>`<span>${esc(v[0])}</span>`).join("")}${c("vocab")>24?`<span>+${c("vocab")-24}</span>`:""}</div>
+  <div class="row" style="margin-top:14px"><button class="pri" id="pkKeep">${exists?"Replace "+esc(p.title):"Add to my reviews"}</button><button id="pkToss">Discard</button></div></div>`;
+}
+function keepPending(){
+  const p=pending;if(!p)return;
+  if(String(p.id)==="L31"){toast("Lesson 31 is built in already");return}
+  S.packs=(S.packs||[]).filter(x=>x.id!==p.id).concat(p);save();rebuild();
+  pending=null;photos=[];renderPhotos();$("#exOut").innerHTML="";renderLessons();toast(p.title+" added — new cards start today");
+}
+function renderLessons(){
+  $("#pkList").innerHTML=packs().map(p=>{
+    const ids=ORDER.filter(id=>ITEMS[id].p===p.id),n=ids.length||1;
+    const strong=ids.filter(id=>S.srs[id]&&S.srs[id].iv>=7).length,learning=ids.filter(id=>S.srs[id]&&S.srs[id].iv<7).length;
+    return `<div class="pk"><div style="flex:1"><b style="font-family:'Kaisei Decol',serif;font-size:20px">${esc(p.title)}</b> <span class="small mute">${esc(p.sub||"")}</span><div class="meter"><i style="width:${strong/n*100}%;background:var(--matcha)"></i><i style="width:${learning/n*100}%;background:var(--sakura)"></i></div><div class="small mute">${strong} strong · ${learning} learning · ${ids.length-strong-learning} new</div></div>${p.id!=="L31"?`<button class="ghost" data-rmpk="${esc(p.id)}">Remove</button>`:""}</div>`}).join("");
+  $("#shopBoard").textContent=latest().title;$("#setName").value=S.settings.name||"";
+  $("#setNew").value=S.settings.newPerDay;$("#setSize").value=S.settings.size;$("#setOld").value=String(S.settings.oldShare);$("#setPass").value=S.settings.pass||"";
+}
+
+/* ---------- ask the mascot ---------- */
+let askCard=null,askBusy=false;
+function lessonContext(){
+  return packs().map(p=>`${p.title} (${p.sub||""}): grammar ${(p.grammar||[]).map(g=>g.pat).join(" / ")}; words ${(p.vocab||[]).slice(0,40).map(v=>v[0]).join("、")}`).join("\n")
+   +"\nWeakest grammar right now: "+packs().flatMap(p=>(p.grammar||[]).map(g=>{const ids=ORDER.filter(id=>ITEMS[id].p===p.id&&ITEMS[id].g===g.id&&S.srs[id]);return{t:p.title+" "+g.pat,s:ids.length?ids.reduce((a,id)=>a+strength(id),0)/ids.length:1}})).sort((a,b)=>a.s-b.s).slice(0,3).map(x=>x.t).join(" / ");
+}
+function cardText(it){const d=it.d;return it.k==="v"?`word ${d[0]} (${d[1]}) = ${d[2]}`:it.k==="c"?`conjugation ${d[1]} → ${d[3]} (${conjHint(d)})`:it.k==="s"?`speaking: "${d[1]}" hint "${d[2]}" model answer "${d[3]}"`:it.k==="z"?`fill-in: ${d[1]}[${d[2]}]${d[3]}`:`my sentence: ${d.jp} (${d.en||""})`}
+function openAsk(fromCard){
+  askCard=fromCard&&cur?cur.it:null;
+  $("#askSheet").classList.remove("hide");$("#askTitle").textContent="Ask "+MASCOT;
+  $("#askCtx").textContent=askCard?"About this card · "+(askCard.p==="me"?"mine":titleOf(askCard.p)):"About your lessons";
+  const L=latest(),g=(L.grammar||[]).map(x=>x.pat);
+  const sugs=askCard?["Why is this the answer?","Give me 3 more examples","How would I say this casually?"]:[`Quiz me on ${L.title}`,g.length>2?`${(L.grammar[1]||{}).t} vs ${(L.grammar[2]||{}).t}?`:"What should I review?","Help me talk about my weekend","What am I weakest at?"];
+  $("#sugs").innerHTML=sugs.map(s=>`<button data-sug="${esc(s)}">${esc(s)}</button>`).join("");
+  $("#askMic").classList.toggle("hide",!SR);
+  renderMsgs();
+  if(fromCard&&askCard)sendAsk("Explain this card to me: why is the answer right, and what's the pattern?");
+  else setTimeout(()=>$("#askIn").focus(),50);
+}
+function closeAsk(){$("#askSheet").classList.add("hide");stopRec()}
+function renderMsgs(){
+  const m=S.chat||[];
+  $("#msgs").innerHTML=(m.length?"":`<div class="msg a">こんにちは！ I'm ${MASCOT}. Ask me about grammar, words, or say "quiz me".</div>`)+m.map(x=>`<div class="msg ${x.role==="user"?"u":"a"}">${esc(x.content)}</div>`).join("")+(askBusy?`<div class="msg a"><span class="spin"></span>…</div>`:"");
+  const box=$("#msgs");box.scrollTop=box.scrollHeight;
+}
+async function sendAsk(text){
+  text=String(text||"").trim();if(!text||askBusy)return;
+  S.chat=(S.chat||[]).concat({role:"user",content:text}).slice(-40);save();askBusy=true;renderMsgs();$("#askIn").value="";
+  try{
+    const ctx=lessonContext()+(askCard?"\nShe is asking about this card: "+cardText(askCard):"");
+    const r=await api("/api/ask",{messages:S.chat.slice(-16),context:ctx,name:S.settings.name});
+    S.chat.push({role:"assistant",content:String(r.text||"")});
+  }catch(e){S.chat.push({role:"assistant",content:"(Couldn't reach me just now: "+e.message+")"})}
+  askBusy=false;save();renderMsgs();
+}
+
+/* ---------- routing ---------- */
+const VIEWS=["today","session","learn","kaiwa","mine","lessons"];
+function route(){
+  let v=location.hash.slice(1);if(!VIEWS.includes(v))v="today";
+  if(v==="session"&&!Q.length)v="today";
+  if(v!=="session")stopRec();
+  VIEWS.forEach(x=>$("#v-"+x).classList.toggle("hide",x!==v));
+  document.body.classList.toggle("sessmode",v==="session");
+  document.querySelectorAll("nav.tabs a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+v?"page":"false"));
+  if(v==="today"){Q=[];renderToday()}else if(v==="session")renderCard();else if(v==="learn")renderLearn();else if(v==="kaiwa")renderKaiwa();else if(v==="mine")renderMine();else renderLessons();
+  window.scrollTo(0,0);
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.say){say(b.dataset.say);return}
+  if(b.dataset.sug){sendAsk(b.dataset.sug);return}
+  if(b.dataset.ask){openAsk(true);return}
+  if(b.dataset.g){onGrade(+b.dataset.g);return}
+  if(b.dataset.drill){const [p,g]=b.dataset.drill.split("|");startDrill(p,g);return}
+  if(b.dataset.del){S.mine=S.mine.filter(m=>String(m.ts)!==b.dataset.del);delete S.srs["me:"+b.dataset.del];save();rebuild();renderMine();return}
+  if(b.dataset.rmpk){S.packs=S.packs.filter(p=>p.id!==b.dataset.rmpk);save();rebuild();renderLessons();return}
+  if(b.dataset.rmph){photos.splice(+b.dataset.rmph,1);renderPhotos();return}
+  switch(b.id){
+    case"startBtn":startToday();break;
+    case"askFab":openAsk(false);break;
+    case"askClose":closeAsk();break;
+    case"askClear":S.chat=[];save();renderMsgs();break;
+    case"askSend":sendAsk($("#askIn").value);break;
+    case"askMic":startRec(b,t=>{$("#askIn").value=t});break;
+    case"mixBtn":startMix();break;
+    case"weakBtn":startWeak();break;
+    case"quitBtn":location.hash="#today";break;
+    case"showBtn":reveal();break;
+    case"cMic":{const h=$("#heard");h.classList.remove("hide");startRec(b,t=>{h.textContent=t});break}
+    case"mMic":startRec(b,t=>{$("#mText").value=t});break;
+    case"kStart":kRole=$("#kRole").value;kStep=-1;kHidden=false;kAdvance();break;
+    case"kNext":kAdvance();break;
+    case"kAll":{const L=kPack().kaiwa.lines;let i=0;const nx=()=>{if(i<L.length)say(L[i++][1],nx)};nx();break}
+    case"mCheck":checkMine();break;
+    case"mSave":saveMine(false);break;
+    case"mSaveFb":saveMine(true);break;
+    case"extractBtn":extract();break;
+    case"pkKeep":keepPending();break;
+    case"pkToss":pending=null;$("#exOut").innerHTML="";break;
+    case"bkCopy":navigator.clipboard.writeText(JSON.stringify(S)).then(()=>toast("Backup copied — paste it somewhere safe"),()=>toast("Couldn't copy"));break;
+    case"bkLoad":try{const v=JSON.parse($("#bkIn").value);if(!v.srs)throw 0;S=Object.assign(S,v);S.settings=Object.assign({...DEF},v.settings||{});save();rebuild();renderLessons();toast("Restored")}catch(err){toast("That backup didn't parse")}break;
+    case"rsBtn":$("#rsConfirm").classList.remove("hide");break;
+    case"rsNo":$("#rsConfirm").classList.add("hide");break;
+    case"rsYes":S.srs={};S.days=[];S.newDay={d:"",n:0};save();$("#rsConfirm").classList.add("hide");renderLessons();toast("Progress reset");break;
+  }
+});
+$("#askIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();sendAsk(e.target.value)}});
+$("#askSheet").addEventListener("click",e=>{if(e.target.id==="askSheet")closeAsk()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#askSheet").classList.contains("hide"))closeAsk()});
+$("#askLabel").textContent="Ask "+MASCOT;
+$("#pics").addEventListener("change",e=>{addPhotos([...e.target.files]);e.target.value=""});
+$("#mPrompt").addEventListener("change",renderMine);
+$("#learnPick").addEventListener("change",renderLearn);
+$("#kLesson").addEventListener("change",()=>{kStep=-1;$("#kRole").innerHTML="";renderKaiwa()});
+$("#setNew").addEventListener("change",e=>{S.settings.newPerDay=Math.max(0,Math.min(60,+e.target.value||0));save()});
+$("#setSize").addEventListener("change",e=>{S.settings.size=Math.max(5,Math.min(100,+e.target.value||25));save()});
+$("#setName").addEventListener("change",e=>{S.settings.name=e.target.value.trim().slice(0,30);save()});
+$("#setOld").addEventListener("change",e=>{S.settings.oldShare=+e.target.value;save()});
+$("#setPass").addEventListener("change",e=>{S.settings.pass=e.target.value.trim();save();toast("Passcode saved on this device")});
+document.addEventListener("keydown",e=>{
+  if($("#v-session").classList.contains("hide")||e.target.matches("input,textarea"))return;
+  if(e.key===" "&&!revealed){e.preventDefault();reveal()}else if(revealed&&"1234".includes(e.key))onGrade(+e.key-1);
+});
+window.addEventListener("hashchange",route);
+rebuild();route();
+}
+</script>
+</body>
+</html>

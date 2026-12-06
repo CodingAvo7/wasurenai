@@ -1,0 +1,8 @@
+{
+  "regions": ["sin1"],
+  "functions": {
+    "api/extract.js": { "maxDuration": 300 },
+    "api/check.js": { "maxDuration": 60 },
+    "api/ask.js": { "maxDuration": 60 }
+  }
+}
