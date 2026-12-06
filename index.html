@@ -10,14 +10,14 @@
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="icon" href="img/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
 <style>
 /* VOICE warm café host. IDEA wagashi café: today's review is a menu of sweets. PICTURE a plate of sakura mochi, dango and matcha.
-   COLOUR rice-paper cream, matcha, sakura, anko. TYPE Kaisei Decol headings, Zen Maru Gothic body. LAYOUT phone column, bottom tabs. */
+   COLOUR rice-paper cream, matcha, sakura, anko. TYPE Zen Maru Gothic throughout (clear rounded kana/kanji). LAYOUT phone column, bottom tabs. */
 :root{color-scheme:light dark;--bg:light-dark(#fbf7f0,#1d1715);--card:light-dark(#fff,#2a211d);--soft:light-dark(#f4eee4,#33291f);--ink:light-dark(#3d2a24,#f3e9df);--mute:light-dark(#86705f,#bba696);--line:light-dark(#e6d9c7,#43352c);--matcha:light-dark(#4f6d38,#9cc47a);--matchal:light-dark(#e9efe1,#2c3524);--sakura:light-dark(#f2adbb,#e79aab);--sakurad:light-dark(#b34d65,#f0a9b8);--anko:light-dark(#5a3a32,#c79a86);--dango:light-dark(#a9c18c,#8fae70)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
-h1,h2,h3{font-family:"Kaisei Decol",serif;font-weight:700;line-height:1.2;margin:0;text-wrap:balance}
+h1,h2,h3{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;line-height:1.2;margin:0;text-wrap:balance}
 button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);padding:8px 18px}
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,label:focus-within{outline:3px solid var(--matcha);outline-offset:2px}
@@ -54,7 +54,7 @@ input,textarea,select{font:inherit;font-size:16px;color:inherit;background:var(-
 .mi{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}
 .mi span{display:flex;gap:10px;align-items:center}
 .mi em{font-style:normal;font-size:13px;color:var(--mute)}
-.mi b.n{font-family:"Kaisei Decol",serif;font-size:22px}
+.mi b.n{font-family:"Zen Maru Gothic",sans-serif;font-size:22px}
 .side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
 .side button{border-radius:20px;text-align:left;padding:12px 14px;display:flex;flex-direction:column;gap:2px;background:var(--soft);border-color:transparent}
 .side b{font-size:15px}.side small{color:var(--mute);font-size:13px}
@@ -99,7 +99,7 @@ input,textarea,select{font:inherit;font-size:16px;color:inherit;background:var(-
 .card{position:relative;flex:1;background:var(--card);border-radius:28px;border:1px solid var(--line);padding:24px 20px;display:flex;flex-direction:column;gap:14px;min-height:420px;box-shadow:0 16px 30px -22px rgba(90,58,50,.6);animation:in .25s ease-out}
 @keyframes in{from{opacity:.3;transform:translateY(6px)}}
 .kind{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute)}
-.jp{font-family:"Kaisei Decol",serif;font-size:clamp(24px,7vw,29px);line-height:1.45}
+.jp{font-family:"Zen Maru Gothic",sans-serif;font-weight:700;font-size:clamp(24px,7vw,29px);line-height:1.5;letter-spacing:.02em}
 .cue{color:var(--matcha);font-weight:700}
 .ans{margin-top:auto;border-top:1px dashed var(--line);padding-top:12px}
 .yum{position:absolute;right:10px;top:-26px;display:flex;flex-direction:column;align-items:center;transform:rotate(6deg);animation:pop .3s ease-out}.yum span{background:var(--sakura);color:#3d2a24;font-weight:900;font-size:14px;padding:4px 12px;border-radius:999px;margin-top:-8px}
@@ -118,7 +118,7 @@ input,textarea,select{font:inherit;font-size:16px;color:inherit;background:var(-
 .mic[aria-pressed=true]{background:var(--sakurad);border-color:var(--sakurad);color:#fff}
 </style>
 <main id="v-session" class="view wrap sess hide">
-  <div class="row" style="justify-content:space-between"><button class="ghost" id="quitBtn" style="padding-left:0">‹ ひと休み</button><span id="sessCount" style="font-family:'Kaisei Decol',serif"></span></div>
+  <div class="row" style="justify-content:space-between"><button class="ghost" id="quitBtn" style="padding-left:0">‹ ひと休み</button><span id="sessCount" style="font-family:'Zen Maru Gothic',sans-serif"></span></div>
   <div id="sessProg"></div>
   <div id="cardBox" style="flex:1;display:flex;flex-direction:column"></div>
 </main>
@@ -183,7 +183,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:6px;borde
 
 <style>
 .shop{position:relative;margin:12px -6px 0}.shop img{display:block;width:100%;height:auto;border-radius:20px}
-.shop span{position:absolute;left:26.6%;top:66%;transform:translate(-50%,-50%) rotate(-2deg);color:#f6f1e6;font-family:"Kaisei Decol",serif;font-size:clamp(11px,3.2vw,20px);text-align:center;line-height:1.2;width:12%}
+.shop span{position:absolute;left:26.6%;top:66%;transform:translate(-50%,-50%) rotate(-2deg);color:#f6f1e6;font-family:"Zen Maru Gothic",sans-serif;font-size:clamp(11px,3.2vw,20px);text-align:center;line-height:1.2;width:12%}
 .thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
 .thumbs img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px}
 .pk{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
@@ -394,7 +394,7 @@ function renderCard(){
   const box=$("#cardBox");stopRec();renderProg();
   if(qi>=Q.length){
     const left=dueList().length;
-    box.innerHTML=`<div class="card" style="align-items:center;justify-content:center;text-align:center">${img("trophy","",150)}<div style="font-family:'Kaisei Decol',serif;font-size:56px;color:var(--matcha);line-height:1">${done}</div><h2 style="font-size:26px">ごちそうさまでした</h2><p class="mute">${done} cards done.${left?" "+left+" still due today.":" Nothing else due today."}</p><button class="pri" onclick="location.hash='#today'">今日へ戻る</button></div>`;return;
+    box.innerHTML=`<div class="card" style="align-items:center;justify-content:center;text-align:center">${img("trophy","",150)}<div style="font-family:'Zen Maru Gothic',sans-serif;font-size:56px;color:var(--matcha);line-height:1">${done}</div><h2 style="font-size:26px">ごちそうさまでした</h2><p class="mute">${done} cards done.${left?" "+left+" still due today.":" Nothing else due today."}</p><button class="pri" onclick="location.hash='#today'">今日へ戻る</button></div>`;return;
   }
   cur=Q[qi];revealed=false;
   const it=cur.it,d=it.d,isNew=!S.srs[it.id],hideL=mode==="mix";
@@ -593,7 +593,7 @@ function renderLessons(){
   $("#pkList").innerHTML=packs().map(p=>{
     const ids=ORDER.filter(id=>ITEMS[id].p===p.id),n=ids.length||1;
     const strong=ids.filter(id=>S.srs[id]&&S.srs[id].iv>=7).length,learning=ids.filter(id=>S.srs[id]&&S.srs[id].iv<7).length;
-    return `<div class="pk"><div style="flex:1"><b style="font-family:'Kaisei Decol',serif;font-size:20px">${esc(p.title)}</b> <span class="small mute">${esc(p.sub||"")}</span><div class="meter"><i style="width:${strong/n*100}%;background:var(--matcha)"></i><i style="width:${learning/n*100}%;background:var(--sakura)"></i></div><div class="small mute">${strong} strong · ${learning} learning · ${ids.length-strong-learning} new</div></div>${p.id!=="L31"?`<button class="ghost" data-rmpk="${esc(p.id)}">Remove</button>`:""}</div>`}).join("");
+    return `<div class="pk"><div style="flex:1"><b style="font-family:'Zen Maru Gothic',sans-serif;font-size:20px">${esc(p.title)}</b> <span class="small mute">${esc(p.sub||"")}</span><div class="meter"><i style="width:${strong/n*100}%;background:var(--matcha)"></i><i style="width:${learning/n*100}%;background:var(--sakura)"></i></div><div class="small mute">${strong} strong · ${learning} learning · ${ids.length-strong-learning} new</div></div>${p.id!=="L31"?`<button class="ghost" data-rmpk="${esc(p.id)}">Remove</button>`:""}</div>`}).join("");
   $("#shopBoard").textContent=latest().title;$("#setName").value=S.settings.name||"";
   $("#setNew").value=S.settings.newPerDay;$("#setSize").value=S.settings.size;$("#setOld").value=String(S.settings.oldShare);$("#setPass").value=S.settings.pass||"";
 }
