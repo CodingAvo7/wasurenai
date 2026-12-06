@@ -1,0 +1,51 @@
+// Graded stories built from the lessons in the app. Markup: {surface|reading|meaning} = tappable word; other text is plain.
+window.STORIES=[
+{id:"s31",title:"抹茶ちゃんの 夢",en:"Matcha-chan's dream",lessons:["L31"],uses:"～ようと思っています · つもり · 予定 · まだ～ていません · volitional",
+lines:[
+["{抹茶|まっちゃ|matcha}ちゃんは {京都|きょうと|Kyoto}の {小さい|ちいさい|small} {喫茶店|きっさてん|café}で {働いて|はたらいて|work (て-form)} います。","Matcha-chan works at a small café in Kyoto."],
+["{毎朝|まいあさ|every morning} 6時に {起きて|おきて|get up (て-form)}、お{茶|ちゃ|tea}を {作ります|つくります|make}。","Every morning it gets up at six and makes tea."],
+["でも、{抹茶|まっちゃ|matcha}ちゃんには {夢|ゆめ|dream}が あります。","But Matcha-chan has a dream."],
+["「{将来|しょうらい|in the future}、{自分|じぶん|oneself}の {店|みせ|shop}を {作ろう|つくろう|let's make (volitional)}と {思って います|おもって います|I'm thinking of}。」","“Someday I'm thinking of opening my own shop.”"],
+["{来月|らいげつ|next month}から {料理|りょうり|cooking}の {学校|がっこう|school}に {通う|かよう|attend regularly} {つもり|つもり|intention}です。","From next month it intends to go to cooking school."],
+["{学校|がっこう|school}は 4月に {始まる|はじまる|start} {予定|よてい|plan, schedule}です。","The school is scheduled to start in April."],
+["{友達|ともだち|friend}の だんごさんが {聞きました|ききました|asked}。「お{金|かね|money}は もう {貯めました|ためました|saved}か。」","Its friend Dango asked, “Have you saved the money yet?”"],
+["「いいえ、まだ {貯めて いません|ためて いません|haven't saved}。だから、{毎日|まいにち|every day} {残業|ざんぎょう|overtime}を して います。」","“No, not yet. So I'm doing overtime every day.”"],
+["「{疲れた|つかれた|tired}ね。ちょっと {休もう|やすもう|let's rest (volitional)}。」","“You're tired. Let's take a break.”"],
+["「うん、そう しよう。{温泉|おんせん|hot spring}に {行こう|いこう|let's go (volitional)}か。」","“Yeah, let's. Shall we go to a hot spring?”"],
+["{週末|しゅうまつ|weekend}、ふたりは {温泉|おんせん|hot spring}で ゆっくり {休みました|やすみました|rested}。","At the weekend, the two of them relaxed at a hot spring."],
+["「{夢|ゆめ|dream}は {あきらめない|あきらめない|not give up} つもりです！」","“I don't intend to give up on my dream!”"]],
+qs:[["{抹茶|まっちゃ|matcha}ちゃんは {将来|しょうらい|in the future} 何を しようと {思って います|おもって います|is thinking}か。","自分の 店を 作ろうと 思って います。","It's thinking of opening its own shop."],["{料理|りょうり|cooking}の {学校|がっこう|school}は いつ {始まります|はじまります|start}か。","4月に 始まる 予定です。","It's scheduled to start in April."],["お{金|かね|money}は もう {貯めました|ためました|saved}か。","いいえ、まだ 貯めて いません。","No, not yet."]]},
+
+{id:"s32",title:"雨の 日の 京都",en:"Kyoto on a rainy day",lessons:["L31","L32"],uses:"～たほうがいい · ～でしょう · ～かもしれません (+ L31)",
+lines:[
+["{今度|こんど|this coming}の {連休|れんきゅう|long weekend}に、わたしは {京都|きょうと|Kyoto}へ {行こう|いこう|let's go (volitional)}と {思って います|おもって います|I'm thinking of}。","I'm thinking of going to Kyoto over the coming long weekend."],
+["{紅葉|もみじ|autumn leaves}を {見る|みる|see} {予定|よてい|plan}です。","I'm planning to see the autumn leaves."],
+["でも、{天気予報|てんきよほう|weather forecast}に よると、{土曜日|どようび|Saturday}は {雨|あめ|rain}が {降る|ふる|fall (rain)}でしょう。","But according to the forecast, it will probably rain on Saturday."],
+["{抹茶|まっちゃ|matcha}ちゃんに {相談|そうだん|consulting}しました。","I asked Matcha-chan for advice."],
+["「{傘|かさ|umbrella}を {持って 行った|もって いった|take along (た-form)} ほうが いいですよ。」","“You'd better take an umbrella.”"],
+["「{寒い|さむい|cold}かも しれませんから、セーターも {持って 行った|もって いった|take along (た-form)} ほうが いいです。」","“It might be cold, so you'd better take a sweater too.”"],
+["「{有名|ゆうめい|famous}な お{寺|てら|temple}は {込む|こむ|get crowded}かも しれません。{朝|あさ|morning} {早く|はやく|early} {出た|でた|leave (た-form)} ほうが いいですよ。」","“The famous temples might be crowded. You'd better set out early in the morning.”"],
+["「ホテルは もう {予約しました|よやくしました|booked}か。」「いいえ、まだ {予約して いません|よやくして いません|haven't booked}。」","“Have you booked a hotel yet?” “No, not yet.”"],
+["「じゃ、すぐ {予約した|よやくした|book (た-form)} ほうが いいですよ。{連休|れんきゅう|long weekend}は {部屋|へや|room}が ないかも しれません。」","“Then you'd better book right away. There might be no rooms over the long weekend.”"],
+["{土曜日|どようび|Saturday}は やっぱり {雨|あめ|rain}でした。","On Saturday it rained, as expected."],
+["でも、{雨|あめ|rain}の {紅葉|もみじ|autumn leaves}も とても きれいでした。","But the autumn leaves in the rain were beautiful too."],
+["{日曜日|にちようび|Sunday}は {晴れました|はれました|was sunny}。{来年|らいねん|next year}も {来よう|こよう|let's come (volitional)}と {思って います|おもって います|I'm thinking of}。","Sunday was sunny. I'm thinking of coming back next year too."]],
+qs:[["{土曜日|どようび|Saturday}の {天気|てんき|weather}は どうでしたか。","雨でした。","It rained."],["{抹茶|まっちゃ|matcha}ちゃんの アドバイスは 何でしたか。","傘を 持って 行った ほうが いいです。朝 早く 出た ほうが いいです。","Take an umbrella; set out early."],["ホテルは もう {予約して いました|よやくして いました|had booked}か。","いいえ、まだ 予約して いませんでした。","No, not yet."]]},
+
+{id:"s33",title:"駅の 前の 紙",en:"The note by the station",lessons:["L31","L32","L33"],uses:"～と書いてあります · という意味 · ～な · と言っていました · 伝えていただけませんか (+ L31–32)",
+lines:[
+["{先週|せんしゅう|last week}、{駅|えき|station}の {前|まえ|front}に {自転車|じてんしゃ|bicycle}を {止めて|とめて|park (て-form)}、{本屋|ほんや|bookshop}へ {行きました|いきました|went}。","Last week I parked my bicycle in front of the station and went to the bookshop."],
+["{戻ったら|もどったら|when I came back}、{自転車|じてんしゃ|bicycle}に {紙|かみ|paper}が はって ありました。","When I came back, a piece of paper was stuck on my bicycle."],
+["{漢字|かんじ|kanji}が {読めません|よめません|can't read}でした。{駅員|えきいん|station staff}さんに {聞きました|ききました|asked}。","I couldn't read the kanji, so I asked a station attendant."],
+["「すみません。これは {何|なん|what}と {読む|よむ|read}んですか。」","“Excuse me. How do you read this?”"],
+["「『{駐輪禁止|ちゅうりんきんし|no bicycle parking}』です。ここに {自転車|じてんしゃ|bicycle}を {止めるな|とめるな|don't park! (prohibition)}と いう {意味|いみ|meaning}です。」","“It's ‘chūrin kinshi’. It means don't park bicycles here.”"],
+["「そうですか。{罰金|ばっきん|fine}を {払わなければ なりません|はらわなければ なりません|must pay}か。」","“I see. Do I have to pay a fine?”"],
+["「いいえ、きょうは {注意|ちゅうい|warning}だけです。でも、{次|つぎ|next time}は {払わないと いけません|はらわないと いけません|must pay}よ。」","“No, today it's just a warning. But next time you'll have to pay.”"],
+["{家|いえ|home}に {帰って|かえって|go home (て-form)}から、{夫|おっと|(my) husband}に {話しました|はなしました|told}。","After I got home, I told my husband."],
+["{夫|おっと|(my) husband}は 「{看板|かんばん|sign}を よく {見ろ|みろ|look! (command)}」と {冗談|じょうだん|joke}で {言いました|いいました|said}。","My husband joked, “Look at the signs properly!”"],
+["{次の 日|つぎの ひ|the next day}、{会社|かいしゃ|office}で {田中|たなか|Tanaka}さんが「{部長|ぶちょう|manager}が、{会議|かいぎ|meeting}は 3時からだと {言って いました|いって いました|said}よ」と {教えて|おしえて|told (て-form)} くれました。","The next day at the office, Mr Tanaka told me, “The manager said the meeting starts at 3.”"],
+["でも、わたしは {電車|でんしゃ|train}が {遅れて|おくれて|delayed (て-form)}、{間に 合わない|まに あわない|not make it in time}かも しれませんでした。","But my train was delayed, and I might not make it in time."],
+["「すみませんが、{部長|ぶちょう|manager}に 少し {遅れる|おくれる|be late}と {伝えて いただけませんか|つたえて いただけませんか|could you tell}。」","“Sorry, could you tell the manager I'll be a little late?”"],
+["「わかりました。{頑張って|がんばって|good luck}！」","“Got it. Good luck!”"]],
+qs:[["{紙|かみ|paper}には {何|なん|what}と {書いて ありました|かいて ありました|was written}か。","「駐輪禁止」と 書いて ありました。","It said 駐輪禁止."],["「{駐輪禁止|ちゅうりんきんし|no bicycle parking}」は どういう {意味|いみ|meaning}ですか。","ここに 自転車を 止めるなと いう 意味です。","It means don't park bicycles here."],["{部長|ぶちょう|manager}は {何|なん|what}と {言って いました|いって いました|said}か。","会議は 3時からだと 言って いました。","He said the meeting is from 3."]]}
+];

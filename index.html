@@ -170,6 +170,31 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:6px;borde
 .mine{display:flex;gap:8px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
 .mine .t{flex:1}
 </style>
+<style>
+.stl{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.stc{display:flex;gap:12px;align-items:center;text-align:left;border-radius:22px;padding:14px 16px;background:var(--card);border:1px solid var(--line)}
+.stc b{font-size:19px}.stc .small{display:block}
+.sline{padding:12px 0;border-top:1px solid var(--line)}
+.sjp{font-size:20px;line-height:2;font-weight:500}
+.w{border:0;background:transparent;padding:0 1px;margin:0;min-height:0;border-radius:6px;font:inherit;color:inherit;border-bottom:2px dotted var(--sakura);cursor:pointer}
+.w:hover,.w.on{background:var(--matchal)}
+.sen{color:var(--mute);font-size:15px}
+.stools{display:flex;gap:6px;margin-top:4px}
+.stools button{min-height:38px;padding:4px 12px;font-size:13px}
+.wsheet{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));z-index:8;display:flex;justify-content:center;padding:0 12px 10px}
+.wsheet>div{width:100%;max-width:600px;background:var(--card);border:1.5px solid var(--matcha);border-radius:22px;padding:14px 16px;box-shadow:0 14px 30px -14px rgba(60,40,30,.6)}
+.qa{padding:10px 0;border-top:1px solid var(--line)}
+</style>
+<main id="v-story" class="view wrap hide">
+  <div class="phead"><h1 style="font-size:32px">物語 Stories</h1><img src="img/m-read.webp" alt="" width="92" height="92"></div>
+  <p class="mute" id="stIntro">Short stories built only from the lessons you have. Tap any dotted word for its reading and meaning.</p>
+  <div id="stBox"></div>
+</main>
+<div class="wsheet hide" id="wSheet" role="dialog" aria-label="Word"><div>
+  <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><div style="font-size:26px;font-weight:900" id="wJp"></div><div class="mute" id="wKana"></div></div><button class="ghost" id="wClose" aria-label="Close">✕</button></div>
+  <div style="font-size:17px;margin:4px 0 10px" id="wEn"></div>
+  <div class="row"><button class="listen" id="wSay">聞く Listen</button><button class="pri" id="wSave">Add to my cards</button><button id="wAsk">Ask Matcha</button></div>
+</div></div>
 <main id="v-mine" class="view wrap hide">
   <div class="phead"><h1 style="font-size:32px">作文</h1><img src="img/m-write.webp" alt="" width="92" height="92"></div>
   <p class="mute">Sentences about your own life stick far better than the book's. Write or say one; Claude checks it and it joins your reviews.</p>
@@ -212,6 +237,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:6px;borde
     <div class="row" style="margin-top:8px"><label for="setNew" style="flex:1">New cards per day</label><input id="setNew" type="number" min="0" max="60" style="width:6em"></div>
     <div class="row" style="margin-top:8px"><label for="setSize" style="flex:1">Max cards per review</label><input id="setSize" type="number" min="5" max="100" style="width:6em"></div>
     <div class="row" style="margin-top:8px"><label for="setOld" style="flex:1">Share kept for earlier lessons</label><select id="setOld" style="width:7em"><option value="0.2">20%</option><option value="0.3">30%</option><option value="0.4">40%</option><option value="0.5">50%</option></select></div>
+    <div class="row" style="margin-top:8px"><label for="setSlow" style="flex:1">Slower audio</label><input id="setSlow" type="checkbox" style="width:auto;min-height:24px"></div>
     <div class="row" style="margin-top:8px"><label for="setName" style="flex:1">Your name</label><input id="setName" type="text" style="width:10em"></div>
     <div class="row" style="margin-top:8px"><label for="setPass" style="flex:1">App passcode</label><input id="setPass" type="password" autocomplete="off" style="width:10em"></div>
   </details>
@@ -225,14 +251,14 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:6px;borde
 </main>
 
 <style>
-nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));z-index:5;padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60px;text-decoration:none;color:var(--mute);font-size:11px}
 nav.tabs a b{font-size:16px}
 nav.tabs a[aria-current=page]{color:var(--matcha)}
 .sessmode nav.tabs{display:none}
 </style>
 <nav class="tabs" aria-label="Sections">
-  <a href="#today"><b>今日</b>Today</a><a href="#learn"><b>文法</b>Grammar</a><a href="#kaiwa"><b>会話</b>Kaiwa</a><a href="#mine"><b>作文</b>Mine</a><a href="#lessons"><b>課</b>Lessons</a>
+  <a href="#today"><b>今日</b>Today</a><a href="#learn"><b>文法</b>Grammar</a><a href="#kaiwa"><b>会話</b>Kaiwa</a><a href="#story"><b>物語</b>Story</a><a href="#mine"><b>作文</b>Mine</a><a href="#lessons"><b>課</b>Lessons</a>
 </nav>
 <button class="askfab" id="askFab"><img src="img/m-think.webp" alt="" width="44" height="44"><span id="askLabel">Ask Matcha</span></button>
 <style>
@@ -258,6 +284,7 @@ nav.tabs a[aria-current=page]{color:var(--matcha)}
 <script src="l31.js"></script>
 <script src="l32.js"></script>
 <script src="l33.js"></script>
+<script src="stories.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -303,6 +330,7 @@ function rebuild(){
     while(q.v.length+q.c.length+q.s.length+q.z.length+q.x.length){const it=q[pat[i++%pat.length]].shift();if(it){ITEMS[it.id]=it;ORDER.push(it.id)}}
   }
   (S.mine||[]).forEach(m=>{const it={id:"me:"+m.ts,k:"m",p:"me",g:"m",d:m};ITEMS[it.id]=it;ORDER.push(it.id)});
+  (S.words||[]).forEach(w=>{const it={id:"w:"+w[0],k:"v",p:"me",g:"v",d:w};ITEMS[it.id]=it;ORDER.push(it.id)});
 }
 const isOld=it=>it.p!=="me"&&it.p!==latest().id;
 const strength=id=>Math.min(1,((S.srs[id]&&S.srs[id].iv)||0)/21);
@@ -461,8 +489,21 @@ function onGrade(q){
 let jaVoice=null;
 function pickVoice(){try{const vs=speechSynthesis.getVoices();jaVoice=vs.find(v=>/ja[-_]JP/i.test(v.lang)&&/Kyoko|O-ren|Google|Siri/i.test(v.name))||vs.find(v=>/^ja/i.test(v.lang))||null}catch(e){}}
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+// ElevenLabs clips live in audio/<fnv(text)>.mp3 (made by tools/eleven.mjs via the Audio workflow); anything else uses the device voice.
+const AUDV='';
+const AUD=new Set([]);
+const fnv=s=>{let h=0x811c9dc5;for(const b of new TextEncoder().encode(s)){h^=b;h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
+const sayText=t=>String(t||"").replace(/\{([^|}]+)\|[^}]*\}/g,"$1").replace(/\[[^\]]*\]/g,"").replace(/[～〜]/g,"").replace(/[\s　]+/g,"").trim();
+let aEl=null;
+function stopAudio(){try{speechSynthesis.cancel()}catch(e){}if(aEl){aEl.onended=null;aEl.onerror=null;aEl.pause()}}
 function say(t,onend){
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/[\s　]+/g,""));u.lang="ja-JP";if(jaVoice)u.voice=jaVoice;u.rate=.9;if(onend){u.onend=onend;u.onerror=onend}speechSynthesis.speak(u)}
+  t=sayText(t);if(!t){onend&&onend();return}
+  const h=fnv(t);stopAudio();
+  if(AUD.has(h)){if(!aEl)aEl=new Audio();aEl.src="audio/"+h+".mp3?v="+AUDV;aEl.playbackRate=S.settings.slow?.8:1;aEl.onended=()=>{onend&&onend()};aEl.onerror=()=>{deviceSay(t,onend)};aEl.play().catch(()=>deviceSay(t,onend));return}
+  deviceSay(t,onend);
+}
+function deviceSay(t,onend){
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";if(jaVoice)u.voice=jaVoice;u.rate=S.settings.slow?.72:.9;if(onend){u.onend=onend;u.onerror=onend}speechSynthesis.speak(u)}
   catch(e){toast("Audio isn't available in this browser");onend&&onend()}
 }
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition||null;
@@ -619,7 +660,7 @@ function renderLessons(){
     const ids=ORDER.filter(id=>ITEMS[id].p===p.id),n=ids.length||1;
     const strong=ids.filter(id=>S.srs[id]&&S.srs[id].iv>=7).length,learning=ids.filter(id=>S.srs[id]&&S.srs[id].iv<7).length;
     return `<div class="pk"><div style="flex:1"><b style="font-family:'Zen Maru Gothic',sans-serif;font-size:20px">${esc(p.title)}</b> <span class="small mute">${esc(p.sub||"")}</span><div class="meter"><i style="width:${strong/n*100}%;background:var(--matcha)"></i><i style="width:${learning/n*100}%;background:var(--sakura)"></i></div><div class="small mute">${strong} strong · ${learning} learning · ${ids.length-strong-learning} new</div></div>${!BIDS.includes(p.id)?`<button class="ghost" data-rmpk="${esc(p.id)}">Remove</button>`:""}</div>`}).join("");
-  $("#setName").value=S.settings.name||"";
+  $("#setName").value=S.settings.name||"";$("#setSlow").checked=!!S.settings.slow;
   $("#setNew").value=S.settings.newPerDay;$("#setSize").value=S.settings.size;$("#setOld").value=String(S.settings.oldShare);$("#setPass").value=S.settings.pass||"";
 }
 
@@ -630,12 +671,16 @@ function lessonContext(){
    +"\nWeakest grammar right now: "+packs().flatMap(p=>(p.grammar||[]).map(g=>{const ids=ORDER.filter(id=>ITEMS[id].p===p.id&&ITEMS[id].g===g.id&&S.srs[id]);return{t:p.title+" "+g.pat,s:ids.length?ids.reduce((a,id)=>a+strength(id),0)/ids.length:1}})).sort((a,b)=>a.s-b.s).slice(0,3).map(x=>x.t).join(" / ");
 }
 function cardText(it){const d=it.d;return it.k==="v"?`word ${d[0]} (${d[1]}) = ${d[2]}`:it.k==="c"?`conjugation ${d[1]} → ${d[3]} (${conjHint(d)})`:it.k==="s"?`speaking: "${d[1]}" hint "${d[2]}" model answer "${d[3]}"`:it.k==="z"?`fill-in: ${d[1]}[${d[2]}]${d[3]}`:`my sentence: ${d.jp} (${d.en||""})`}
+let askExtra=null;
+function openAskAbout(label,ctx,firstQ,sugs){
+  askCard=null;askExtra={label,ctx,sugs};openAsk(false);if(firstQ)sendAsk(firstQ);
+}
 function openAsk(fromCard){
-  askCard=fromCard&&cur?cur.it:null;
+  askCard=fromCard&&cur?cur.it:null;if(fromCard)askExtra=null;
   $("#askSheet").classList.remove("hide");$("#askTitle").textContent="Ask "+MASCOT;
-  $("#askCtx").textContent=askCard?"About this card · "+(askCard.p==="me"?"mine":titleOf(askCard.p)):"About your lessons";
+  $("#askCtx").textContent=askCard?"About this card · "+(askCard.p==="me"?"mine":titleOf(askCard.p)):askExtra?askExtra.label:"About your lessons";
   const L=latest(),g=(L.grammar||[]).map(x=>x.pat);
-  const sugs=askCard?["Why is this the answer?","Give me 3 more examples","How would I say this casually?"]:[`Quiz me on ${L.title}`,g.length>2?`${(L.grammar[1]||{}).t} vs ${(L.grammar[2]||{}).t}?`:"What should I review?","Help me talk about my weekend","What am I weakest at?"];
+  const sugs=askExtra&&askExtra.sugs?askExtra.sugs:askCard?["Why is this the answer?","Give me 3 more examples","How would I say this casually?"]:[`Quiz me on ${L.title}`,g.length>2?`${(L.grammar[1]||{}).t} vs ${(L.grammar[2]||{}).t}?`:"What should I review?","Help me talk about my weekend","What am I weakest at?"];
   $("#sugs").innerHTML=sugs.map(s=>`<button data-sug="${esc(s)}">${esc(s)}</button>`).join("");
   $("#askMic").classList.toggle("hide",!SR);
   renderMsgs();
@@ -652,23 +697,57 @@ async function sendAsk(text){
   text=String(text||"").trim();if(!text||askBusy)return;
   S.chat=(S.chat||[]).concat({role:"user",content:text}).slice(-40);save();askBusy=true;renderMsgs();$("#askIn").value="";
   try{
-    const ctx=lessonContext()+(askCard?"\nShe is asking about this card: "+cardText(askCard):"");
+    const ctx=lessonContext()+(askCard?"\nShe is asking about this card: "+cardText(askCard):askExtra?"\nShe is asking about: "+askExtra.ctx:"");
     const r=await api("/api/ask",{messages:S.chat.slice(-16),context:ctx,name:S.settings.name});
     S.chat.push({role:"assistant",content:String(r.text||"")});
   }catch(e){S.chat.push({role:"assistant",content:"(Couldn't reach me just now: "+e.message+")"})}
   askBusy=false;save();renderMsgs();
 }
 
+/* ---------- stories ---------- */
+const STORIES=window.STORIES||[];
+let stOpen=null,stEN=false,wCur=null;
+const haveLessons=()=>new Set(packs().map(p=>p.id));
+function parseLine(s){const out=[];let i=0;const re=/\{([^|}]+)\|([^|}]*)\|([^}]*)\}/g;let m;while((m=re.exec(s))){if(m.index>i)out.push(String(s.slice(i,m.index)));out.push([m[1],m[2],m[3]]);i=re.lastIndex}if(i<s.length)out.push(s.slice(i));return out}
+function lineHtml(s,li){return parseLine(s).map((t,ti)=>typeof t==="string"?esc(t):`<button class="w" data-w="${li}|${ti}">${esc(t[0])}</button>`).join("")}
+function renderStory(){
+  const have=haveLessons(),list=STORIES.filter(s=>s.lessons.every(l=>have.has(l)));
+  if(!stOpen){
+    $("#stIntro").classList.remove("hide");
+    $("#stBox").innerHTML=`<div class="stl">${list.map(s=>`<button class="stc" data-story="${esc(s.id)}"><img src="img/m-${s.id==="s31"?"dango":s.id==="s32"?"sakura":"cards"}.webp" alt="" width="64" height="64" style="width:64px;height:64px;flex:none"><span><b>${esc(s.title)}</b><span class="small mute">${esc(s.en)} · ${s.lessons.map(titleOf).join("・")}</span><span class="small mute">${esc(s.uses)}</span></span></button>`).join("")}</div>
+    <p class="small mute" style="margin-top:16px">New stories are added along with each new lesson.</p>`;return;
+  }
+  const s=STORIES.find(x=>x.id===stOpen);$("#stIntro").classList.add("hide");
+  $("#stBox").innerHTML=`<div class="row" style="justify-content:space-between"><button class="ghost" id="stBack" style="padding-left:0">‹ All stories</button><span class="small mute">${s.lessons.map(titleOf).join("・")}</span></div>
+  <h2 style="font-size:28px;margin:6px 0 2px">${esc(s.title)}</h2><div class="mute">${esc(s.en)}</div>
+  <div class="row" style="margin:12px 0"><button class="pri listen" id="stPlay" style="padding:8px 16px;font-size:15px">${SPK} Play the story</button><button id="stEn" aria-pressed="${stEN}">${stEN?"Hide":"Show"} English</button><button id="stAsk">Ask ${MASCOT}</button></div>
+  ${s.lines.map((l,i)=>`<div class="sline" id="sl${i}"><div class="sjp">${lineHtml(l[0],i)}</div>${stEN?`<div class="sen">${esc(l[1])}</div>`:""}<div class="stools"><button class="listen" data-sline="${i}" aria-label="Listen">${SPK}</button><button data-sen="${i}">EN</button><button data-saskl="${i}">Ask</button></div><div class="sen hide" id="se${i}">${esc(l[1])}</div></div>`).join("")}
+  <h3 style="margin-top:22px">質問 Questions</h3>
+  ${(s.qs||[]).map((q,i)=>`<div class="qa"><div class="sjp" style="font-size:18px">${lineHtml(q[0],"q"+i)}</div><div class="row" style="margin-top:4px"><button class="mic hide" data-qmic="${i}" aria-pressed="false">話す Answer</button><button data-qshow="${i}">Show answer</button></div><div class="heard hide" id="qh${i}" style="margin-top:6px"></div><div class="hide" id="qa${i}" style="margin-top:6px"><b>${esc(q[1])}</b> <button class="listen" data-say="${esc(q[1])}" aria-label="Listen">${SPK}</button><div class="sen">${esc(q[2])}</div></div></div>`).join("")}`;
+  document.querySelectorAll("[data-qmic]").forEach(b=>b.classList.toggle("hide",!SR));
+}
+function wordAt(key){const s=STORIES.find(x=>x.id===stOpen);const [li,ti]=key.split("|");const src=String(li).startsWith("q")?s.qs[+String(li).slice(1)][0]:s.lines[+li][0];return parseLine(src)[+ti]}
+function showWord(key,btn){
+  document.querySelectorAll(".w.on").forEach(x=>x.classList.remove("on"));btn&&btn.classList.add("on");
+  wCur=wordAt(key);if(!wCur)return;
+  $("#wJp").textContent=wCur[0];$("#wKana").textContent=wCur[1]!==wCur[0]?wCur[1]:"";$("#wEn").textContent=wCur[2];
+  const saved=(S.words||[]).some(w=>w[0]===wCur[0]);$("#wSave").textContent=saved?"In my cards ✓":"Add to my cards";$("#wSave").disabled=saved;
+  $("#wAsk").textContent="Ask "+MASCOT;$("#wSheet").classList.remove("hide");say(wCur[1]||wCur[0]);
+}
+function playStory(i){const s=STORIES.find(x=>x.id===stOpen);if(!s||i>=s.lines.length)return;document.querySelectorAll(".sline").forEach(x=>x.style.background="");const el=$("#sl"+i);if(el){el.style.background="var(--matchal)";el.scrollIntoView({block:"center",behavior:"smooth"})}say(s.lines[i][0],()=>{if(stOpen===s.id&&!$("#v-story").classList.contains("hide"))setTimeout(()=>playStory(i+1),350)})}
+const stCtx=s=>`the story "${s.title}" (${s.en}). Full text: `+s.lines.map(l=>sayText(l[0])).join("");
+
 /* ---------- routing ---------- */
-const VIEWS=["today","session","learn","kaiwa","mine","lessons"];
+const VIEWS=["today","session","learn","kaiwa","story","mine","lessons"];
 function route(){
   let v=location.hash.slice(1);if(!VIEWS.includes(v))v="today";
   if(v==="session"&&!Q.length)v="today";
   if(v!=="session")stopRec();
+  if(v!=="story"){$("#wSheet").classList.add("hide");stopAudio()}
   VIEWS.forEach(x=>$("#v-"+x).classList.toggle("hide",x!==v));
   document.body.classList.toggle("sessmode",v==="session");
   document.querySelectorAll("nav.tabs a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+v?"page":"false"));
-  if(v==="today"){Q=[];renderToday()}else if(v==="session")renderCard();else if(v==="learn")renderLearn();else if(v==="kaiwa")renderKaiwa();else if(v==="mine")renderMine();else renderLessons();
+  if(v==="today"){Q=[];renderToday()}else if(v==="session")renderCard();else if(v==="learn")renderLearn();else if(v==="kaiwa")renderKaiwa();else if(v==="mine")renderMine();else if(v==="story")renderStory();else renderLessons();
   window.scrollTo(0,0);
 }
 
@@ -676,6 +755,13 @@ function route(){
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   if(b.dataset.say){say(b.dataset.say);return}
+  if(b.dataset.story){stOpen=b.dataset.story;renderStory();window.scrollTo(0,0);return}
+  if(b.dataset.w){showWord(b.dataset.w,b);return}
+  if(b.dataset.sline){const s=STORIES.find(x=>x.id===stOpen);say(s.lines[+b.dataset.sline][0]);return}
+  if(b.dataset.sen){$("#se"+b.dataset.sen).classList.toggle("hide");return}
+  if(b.dataset.saskl){const s=STORIES.find(x=>x.id===stOpen),l=s.lines[+b.dataset.saskl];openAskAbout("About a sentence in "+s.title,stCtx(s)+"\nThe sentence: "+sayText(l[0])+" ("+l[1]+")","Explain the grammar in this sentence: "+sayText(l[0]),["Break it down word by word","Which lesson's grammar is this?","Give me a similar sentence"]);return}
+  if(b.dataset.qshow){$("#qa"+b.dataset.qshow).classList.remove("hide");return}
+  if(b.dataset.qmic){const h=$("#qh"+b.dataset.qmic);h.classList.remove("hide");startRec(b,t=>{h.textContent=t});return}
   if(b.dataset.sug){sendAsk(b.dataset.sug);return}
   if(b.dataset.ask){openAsk(true);return}
   if(b.dataset.g){onGrade(+b.dataset.g);return}
@@ -685,7 +771,15 @@ document.addEventListener("click",e=>{
   if(b.dataset.rmph){photos.splice(+b.dataset.rmph,1);renderPhotos();return}
   switch(b.id){
     case"startBtn":startToday();break;
-    case"askFab":openAsk(false);break;
+    case"askFab":askExtra=null;openAsk(false);break;
+    case"stBack":stOpen=null;stopAudio();renderStory();break;
+    case"stPlay":playStory(0);break;
+    case"stEn":stEN=!stEN;renderStory();break;
+    case"stAsk":{const s=STORIES.find(x=>x.id===stOpen);openAskAbout("About "+s.title,stCtx(s),null,["Quiz me on this story","Summarise it in easy Japanese","Which grammar does it use?","Tell me a sequel"]);break}
+    case"wClose":$("#wSheet").classList.add("hide");document.querySelectorAll(".w.on").forEach(x=>x.classList.remove("on"));break;
+    case"wSay":if(wCur)say(wCur[1]||wCur[0]);break;
+    case"wSave":if(wCur){S.words=(S.words||[]).concat([[wCur[0],wCur[1],wCur[2]]]);save();rebuild();b.textContent="In my cards ✓";b.disabled=true;toast("Added — it'll come up in your reviews")}break;
+    case"wAsk":if(wCur){const s=STORIES.find(x=>x.id===stOpen);$("#wSheet").classList.add("hide");openAskAbout("About the word "+wCur[0],stCtx(s)+"\nThe word: "+wCur[0]+" ("+wCur[1]+") = "+wCur[2],"Tell me about "+wCur[0]+" ("+wCur[1]+"): how is it used? Give 2 example sentences.",["Is it formal or casual?","Similar words?","Make a sentence about me"])}break;
     case"askClose":closeAsk();break;
     case"askClear":S.chat=[];save();renderMsgs();break;
     case"askSend":sendAsk($("#askIn").value);break;
@@ -728,6 +822,7 @@ $("#learnPick").addEventListener("change",renderLearn);
 $("#kLesson").addEventListener("change",()=>{kStep=-1;$("#kRole").innerHTML="";renderKaiwa()});
 $("#setNew").addEventListener("change",e=>{S.settings.newPerDay=Math.max(0,Math.min(60,+e.target.value||0));save()});
 $("#setSize").addEventListener("change",e=>{S.settings.size=Math.max(5,Math.min(100,+e.target.value||25));save()});
+$("#setSlow").addEventListener("change",e=>{S.settings.slow=e.target.checked;save()});
 $("#setName").addEventListener("change",e=>{S.settings.name=e.target.value.trim().slice(0,30);save()});
 $("#setOld").addEventListener("change",e=>{S.settings.oldShare=+e.target.value;save()});
 $("#setPass").addEventListener("change",e=>{S.settings.pass=e.target.value.trim();save();toast("Passcode saved on this device")});
