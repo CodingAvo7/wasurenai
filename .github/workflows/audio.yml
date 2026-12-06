@@ -6,7 +6,7 @@ on:
       voice_id:
         description: ElevenLabs voice ID (a native Japanese voice from the Voice Library)
         required: true
-        default: xeizJaHsHrlfQdJJQmlK
+        default: rjHMioMSP8BHr6XxrcF8
       voice_id_b:
         description: Optional second voice for the other speaker in each 会話
         required: false
@@ -14,7 +14,7 @@ on:
       speed:
         description: Speaking speed (0.7 = slowest, 1.0 = normal)
         required: false
-        default: '0.9'
+        default: '0.8'
       only:
         description: Leave empty for everything, or type kaiwa for the dialogues only
         required: false
@@ -50,6 +50,6 @@ jobs:
         run: |
           git config user.name "Claude"
           git config user.email "noreply@anthropic.com"
-          git add -A audio index.html tools/audio-texts.json
+          git add -A audio index.html tools/audio-texts.json tools/audio-voice.json
           git diff --cached --quiet || git commit -m "Audio: ElevenLabs (voice ${{ inputs.voice_id }}, speed ${{ inputs.speed }})"
           git pull --rebase origin main && git push

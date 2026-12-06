@@ -22,6 +22,11 @@ if (ONLY === 'kaiwa') {
   items = items.filter(([t]) => k.has(t));
 }
 fs.mkdirSync('audio', { recursive: true });
+// Changing the voice, speed or model re-records every clip; otherwise only new lines are voiced.
+const CFG = JSON.stringify({ VOICE, VOICE_B, SPEED, MODEL });
+let prev = ''; try { prev = fs.readFileSync('tools/audio-voice.json', 'utf8').trim(); } catch (e) {}
+const REDO = !!process.env.FORCE_ALL || (prev && prev !== CFG) || (!prev && VOICE !== 'xeizJaHsHrlfQdJJQmlK');
+if (REDO) console.log('Voice settings changed: re-recording every clip');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function tts(text, voice) {
@@ -46,7 +51,7 @@ async function worker(once) {
   while (i < items.length) {
     const [t, v] = items[i++], h = fnv(t);
     // Only voice new lines: existing clips are kept (set FORCE_ALL=1 to redo everything).
-    if (process.env.FORCE_ALL || !fs.existsSync(`audio/${h}.mp3`)) { fs.writeFileSync(`audio/${h}.mp3`, await tts(t, v === 'b' ? VOICE_B : VOICE)); made++; }
+    if (REDO || !fs.existsSync(`audio/${h}.mp3`)) { fs.writeFileSync(`audio/${h}.mp3`, await tts(t, v === 'b' ? VOICE_B : VOICE)); made++; }
     if (i % 25 === 0) console.log(`${i}/${items.length}`);
     if (once) return;
   }
@@ -55,6 +60,7 @@ async function worker(once) {
 await worker(true);
 await Promise.all([worker(), worker()]);
 
+fs.writeFileSync('tools/audio-voice.json', CFG + '\n');
 // Point the app at every clip that exists (drop clips no longer used).
 const all = JSON.parse(fs.readFileSync('tools/audio-texts.json', 'utf8')).map(([t]) => fnv(t));
 const keep = new Set(all);
