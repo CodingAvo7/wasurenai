@@ -70,7 +70,7 @@ input,textarea,select{font:inherit;font-size:16px;color:inherit;background:var(-
   <div class="top"><span id="dateLine"></span><span class="chip" id="lessonChip">第31課</span></div>
   <div class="greet"><img id="greetImg" src="img/m-wave.webp" alt="" width="96" height="96"><div class="bubble" id="greetText">いらっしゃいませ！</div></div>
   <h1 style="font-size:34px;margin-top:6px">本日の お品書き</h1>
-  <div class="plate"><img src="img/tray.webp" alt="A tray of sakura mochi, dango and a bowl of matcha" width="1200" height="800"></div>
+  <div class="shop"><img src="img/shop.webp" alt="The café shopfront: the mascot holds up new cards beside a display of wagashi" width="1400" height="788"><span id="shopBoard">第31課</span></div>
   <div class="menu">
     <div class="mi"><span><i class="dot d-new"></i><b>桜もち</b><em id="mNewSub">new cards</em></span><b class="n" id="mNew">0</b></div>
     <div class="mi"><span><i class="dot d-recent"></i><b>三色だんご</b><em id="mRecSub">review</em></span><b class="n" id="mRec">0</b></div>
@@ -101,6 +101,7 @@ input,textarea,select{font:inherit;font-size:16px;color:inherit;background:var(-
 .kind{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute)}
 .jp{font-family:"Zen Maru Gothic",sans-serif;font-weight:700;font-size:clamp(24px,7vw,29px);line-height:1.5;letter-spacing:.02em}
 .cue{color:var(--matcha);font-weight:700}
+.task{font-size:15px;background:var(--matchal);color:var(--ink);border-radius:12px;padding:8px 12px;align-self:flex-start}.task b{color:var(--matcha)}
 .ans{margin-top:auto;border-top:1px dashed var(--line);padding-top:12px}
 .yum{position:absolute;right:10px;top:-26px;display:flex;flex-direction:column;align-items:center;transform:rotate(6deg);animation:pop .3s ease-out}.yum span{background:var(--sakura);color:#3d2a24;font-weight:900;font-size:14px;padding:4px 12px;border-radius:999px;margin-top:-8px}
 @keyframes pop{from{transform:rotate(6deg) scale(1.6);opacity:0}}
@@ -196,7 +197,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:6px;borde
 </style>
 <main id="v-lessons" class="view wrap hide">
   <h1 style="font-size:32px">課 Lessons</h1>
-  <div class="shop"><img src="img/shop.webp" alt="The café shopfront: the mascot holds up new cards beside a display of wagashi" width="1400" height="788"><span id="shopBoard">新メニュー</span></div>
+  <div class="plate"><img src="img/tray.webp" alt="A tray of sakura mochi, dango and a bowl of matcha" width="1200" height="800"></div>
   <div class="sec" style="margin-top:10px">新メニュー · Add a lesson</div>
   <label class="drop"><input type="file" id="pics" accept="image/*" multiple>
     <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" style="color:var(--matcha)"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
@@ -344,7 +345,7 @@ function plan(){
 function renderToday(){
   const d=new Date(),st=streak();
   $("#dateLine").textContent=`${d.getMonth()+1}月${d.getDate()}日 ${"日月火水木金土"[d.getDay()]}曜日`+(st?` · ${st}日連続`:"");
-  const L=latest();$("#lessonChip").textContent=L.title;
+  const L=latest();$("#lessonChip").textContent=L.title;$("#shopBoard").textContent=L.title;
   const p=plan(),ps=packs();
   $("#mNew").textContent=p.nw.length;$("#mRec").textContent=p.takeRec.length;$("#mOld").textContent=p.takeOld.length;
   $("#mNewSub").textContent=p.nw.length?"new from "+[...new Set(p.nw.map(id=>ITEMS[id].p))].map(x=>ps.find(q=>q.id===x)?.title||"").join("・"):"no new today";
@@ -401,24 +402,25 @@ function renderCard(){
   let kind="",front="",back="",input="",mic=false;
   if(it.k==="v"){
     it.dir=it.dir||(Math.random()<.5?"r":"p");
-    if(it.dir==="r"){kind="単語 · 意味は？";front=`<div class="jp">${esc(d[0])}</div>`;back=`<div style="font-size:20px;font-weight:700">${esc(d[1])}</div><div>${esc(d[2])}</div>${listenBtn(d[1])}`}
-    else{kind="単語 · 日本語で言って";front=`<div style="font-size:24px;font-weight:900">${esc(d[2])}</div><div class="small mute">Say it out loud first</div>`;back=`<div class="jp">${esc(d[0])}</div><div>${esc(d[1])}</div>${listenBtn(d[1])}`;mic=true}
+    if(it.dir==="r"){kind="単語 · Word";front=`<div class="task">What does this mean?</div><div class="jp">${esc(d[0])}</div>`;back=`<div style="font-size:20px;font-weight:700">${esc(d[1])}</div><div>${esc(d[2])}</div>${listenBtn(d[1])}`}
+    else{kind="単語 · Word";front=`<div class="task">Say this in Japanese</div><div style="font-size:24px;font-weight:900">${esc(d[2])}</div>`;back=`<div class="jp">${esc(d[0])}</div><div>${esc(d[1])}</div>${listenBtn(d[1])}`;mic=true}
   }else if(it.k==="c"){
-    const h=conjHint(d),name=h.split("·")[0].trim();
-    kind="活用 · "+name;
-    front=`<div class="jp">${esc(d[1])}</div><div class="small mute">${esc(d[0])} → ${esc(name)}?</div>`;input="Type it, or say it and tap Show";
-    back=`<div class="jp">${esc(d[3])}</div><div>${esc(d[2])}</div><div class="small mute">${esc(h)}</div>${listenBtn(d[2])}`;
+    const h=conjHint(d),pk=packs().find(x=>x.id===it.p)||{},form=pk.conjForm||h.split("·")[0].trim();
+    kind="活用 · Change the verb";
+    front=`<div class="task">Make the <b>${esc(form)}</b> form</div><div class="jp">${esc(d[1])}</div><div class="small mute">${esc(d[0])}${d[5]?" · "+esc(d[5]):""}</div>`;input="Type it in kana, e.g. いこう";
+    back=`<div class="jp">${esc(d[3])}</div><div>${esc(d[2])}${d[6]?` · <b>${esc(d[6])}</b>`:""}</div><div class="small mute">${esc(h)}</div>${listenBtn(d[2])}`;
   }else if(it.k==="s"){
-    kind=it.mix?"混ぜ · Which grammar fits?":"話す · 声に出して";mic=true;
-    front=`<div class="jp">${esc(d[1])}</div><div>ヒント：<span class="cue">${esc(d[2])}</span></div>${listenBtn(d[1])}`;
-    back=`<div class="small mute">答え</div><div class="jp" style="font-size:22px">${esc(d[3])}</div>${it.mix&&d[4]?`<div class="small mute">${esc(d[4])}</div>`:""}${listenBtn(d[3])}`;
+    kind=it.mix?"混ぜ · Mix with earlier lessons":"話す · Answer out loud";mic=true;
+    const qEn=it.mix?d[5]:d[4],aEn=it.mix?d[6]:d[5],gp=(packs().find(x=>x.id===it.p)||{}).grammar||[],g=gp.find(x=>x.id===it.g);
+    front=`<div class="task">Answer in Japanese${g?` using <b>${esc(g.pat)}</b>`:it.mix?" — pick the right grammar":""}</div><div class="jp">${esc(d[1])}</div>${qEn?`<div class="small mute">${esc(qEn)}</div>`:""}<div>Use: <span class="cue">${esc(d[2])}</span></div>${listenBtn(d[1])}`;
+    back=`<div class="small mute">答え</div><div class="jp" style="font-size:22px">${esc(d[3])}</div>${aEn?`<div>${esc(aEn)}</div>`:""}${it.mix&&d[4]?`<div class="small mute">${esc(d[4])}</div>`:""}${listenBtn(d[3])}`;
   }else if(it.k==="z"){
-    kind="穴埋め · Fill in";
-    front=`<div class="jp" style="font-size:22px">${esc(d[1])}<u>　？　</u>${esc(d[3])}</div><div class="small mute">Change: ${esc(d[4])}</div>`;input="Your answer";
-    back=`<div class="jp" style="font-size:22px">${esc(d[1])}<span class="cue">${esc(d[2])}</span>${esc(d[3])}</div>${listenBtn(d[1]+d[2]+d[3])}`;
+    kind="穴埋め · Fill in the blank";
+    front=`<div class="task">Put <b>${esc(d[4])}</b> into the right form</div><div class="jp" style="font-size:22px">${esc(d[1])}<u>　？　</u>${esc(d[3])}</div>`;input="Your answer";
+    back=`<div class="jp" style="font-size:22px">${esc(d[1])}<span class="cue">${esc(d[2])}</span>${esc(d[3])}</div>${d[5]?`<div>${esc(d[5])}</div>`:""}${listenBtn(d[1]+d[2]+d[3])}`;
   }else{
-    kind="作文 · 日本語で言って";mic=true;
-    front=`<div style="font-size:22px;font-weight:900">${esc(d.en||d.prompt)}</div><div class="small mute">${esc(d.prompt||"")}</div>`;
+    kind="作文 · Your sentence";mic=true;
+    front=`<div class="task">Say your sentence in Japanese</div><div style="font-size:22px;font-weight:900">${esc(d.en||d.prompt)}</div><div class="small mute">${esc(d.prompt||"")}</div>`;
     back=`<div class="jp" style="font-size:22px">${esc(d.jp)}</div>${d.kana?`<div class="small mute">${esc(d.kana)}</div>`:""}${listenBtn(d.jp)}`;
   }
   const lesson=it.p==="me"?"mine":titleOf(it.p);
@@ -483,7 +485,7 @@ function renderLearn(){
     ${(g.ex||[]).map(e=>`<div class="ex"><div class="t"><b>${esc(e[0])}</b><span class="small mute">${esc(e[1])}</span></div><button class="listen" data-say="${esc(e[0])}" aria-label="Listen">${SPK}</button></div>`).join("")}
     ${n?`<button class="pri" data-drill="${esc(p.id)}|${esc(g.id)}" style="margin-top:10px">この文法を練習 · ${n}</button>`:""}</section>`;
   }
-  if((p.conj||[]).length)h+=`<details><summary>活用表 Conjugation · ${p.conj.length}</summary><table><tr><th>From</th><th>To</th></tr>${p.conj.map(c=>`<tr><td>${esc(c[1])}</td><td><b>${esc(c[3])}</b></td></tr>`).join("")}</table><button class="pri" data-drill="${esc(p.id)}|${p.id==="L31"?"g1":"c"}" style="margin-top:10px">Drill verb forms</button></details>`;
+  if((p.conj||[]).length)h+=`<details><summary>活用表 Conjugation · ${p.conj.length}</summary><table><tr><th>From</th><th>To</th><th>Meaning</th></tr>${p.conj.map(c=>`<tr><td>${esc(c[1])}</td><td><b>${esc(c[3])}</b></td><td class="small">${esc(c[5]||"")}</td></tr>`).join("")}</table><button class="pri" data-drill="${esc(p.id)}|${p.id==="L31"?"g1":"c"}" style="margin-top:10px">Drill verb forms</button></details>`;
   if((p.vocab||[]).length)h+=`<details><summary>単語 Vocabulary · ${p.vocab.length}</summary><div class="vl">${p.vocab.map(v=>`<div><b>${esc(v[0])}</b> <span class="small mute">${esc(v[1])}</span><br><span class="small">${esc(v[2])}</span></div>`).join("")}</div><button class="pri" data-drill="${esc(p.id)}|v" style="margin-top:10px">Drill words</button></details>`;
   if((p.mix||[]).length)h+=`<details><summary>混ぜ Mixed with earlier lessons · ${p.mix.length}</summary>${p.mix.map(m=>`<div class="ex"><div class="t"><b>${esc(m[2])}</b><span class="small mute">${esc(m[0])} · ${esc(m[3]||"")}</span></div></div>`).join("")}<button class="pri" data-drill="${esc(p.id)}|mix" style="margin-top:10px">Drill the mix</button></details>`;
   $("#learnBox").innerHTML=h;
@@ -594,7 +596,7 @@ function renderLessons(){
     const ids=ORDER.filter(id=>ITEMS[id].p===p.id),n=ids.length||1;
     const strong=ids.filter(id=>S.srs[id]&&S.srs[id].iv>=7).length,learning=ids.filter(id=>S.srs[id]&&S.srs[id].iv<7).length;
     return `<div class="pk"><div style="flex:1"><b style="font-family:'Zen Maru Gothic',sans-serif;font-size:20px">${esc(p.title)}</b> <span class="small mute">${esc(p.sub||"")}</span><div class="meter"><i style="width:${strong/n*100}%;background:var(--matcha)"></i><i style="width:${learning/n*100}%;background:var(--sakura)"></i></div><div class="small mute">${strong} strong · ${learning} learning · ${ids.length-strong-learning} new</div></div>${p.id!=="L31"?`<button class="ghost" data-rmpk="${esc(p.id)}">Remove</button>`:""}</div>`}).join("");
-  $("#shopBoard").textContent=latest().title;$("#setName").value=S.settings.name||"";
+  $("#setName").value=S.settings.name||"";
   $("#setNew").value=S.settings.newPerDay;$("#setSize").value=S.settings.size;$("#setOld").value=String(S.settings.oldShare);$("#setPass").value=S.settings.pass||"";
 }
 

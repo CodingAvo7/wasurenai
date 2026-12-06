@@ -6,12 +6,13 @@ Reply with JSON only (no prose, no code fence), exactly this shape:
 {"id":"L32","title":"第32課","sub":"short English summary of the grammar, e.g. 'Advice · ～たほうがいい · ～でしょう'",
 "grammar":[{"id":"g1","t":"name of the point","pat":"pattern, e.g. Vた + ほうが いいです","mean":"meaning in plain English","form":"how to form it, with 1–2 conjugation examples","note":"usage tip or common mistake","ex":[["Japanese example sentence taken from the pages","English"]]}],
 "vocab":[["word in kanji (or kana if no kanji)","reading in hiragana/katakana","English meaning"]],
-"conj":[["verb in ます形, kana","same in kanji","answer in kana","answer in kanji","target form name + rule, e.g. 'た形 · Group I: のみます → のんだ'"]],
-"speak":[["g1","the drill question or sentence, as printed","the cue in brackets from the book, or an instruction such as 'Say it casually'","the correct model answer"]],
-"cloze":[["g1","text before the blank","the answer","text after the blank","base form the learner should change"]],
+"conjForm":"name of the drilled form with a plain-English gloss, e.g. 'た形 · past casual'",
+"conj":[["verb in ます形, kana","same in kanji","answer in kana","answer in kanji","target form name + rule, e.g. 'た形 · Group I: のみます → のんだ'","English meaning of the verb","English meaning of the answer form"]],
+"speak":[["g1","the drill question or sentence, as printed","the cue in brackets from the book, or an instruction such as 'Say it casually'","the correct model answer","English translation of the question","English translation of the answer"]],
+"cloze":[["g1","text before the blank","the answer","text after the blank","base form the learner should change","English translation of the whole sentence"]],
 "kaiwa":{"title":"title of the 会話","roles":["speaker A","speaker B"],"lines":[["speaker","line in Japanese","English"]]},
 "prompts":[["a personal question in Japanese that makes the learner use this lesson's grammar about their own life","English description naming the grammar"]],
-"mix":[["question or situation in Japanese","hint or English cue","model answer","which grammar is used and from which lesson, e.g. '～つもり (L31) + ～たら (L25)'"]]}
+"mix":[["question or situation in Japanese","hint or English cue","model answer","which grammar is used and from which lesson, e.g. '～つもり (L31) + ～たら (L25)'","English translation of the question","English translation of the answer"]]}
 
 Rules:
 - id/title use the lesson number printed on the pages.
