@@ -6,6 +6,7 @@ on:
       voice_id:
         description: ElevenLabs voice ID (a native Japanese voice from the Voice Library)
         required: true
+        default: xeizJaHsHrlfQdJJQmlK
       voice_id_b:
         description: Optional second voice for the other speaker in each 会話
         required: false
