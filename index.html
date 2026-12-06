@@ -256,6 +256,8 @@ nav.tabs a[aria-current=page]{color:var(--matcha)}
 <div class="toast" id="toast" role="status"></div>
 
 <script src="l31.js"></script>
+<script src="l32.js"></script>
+<script src="l33.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -285,7 +287,8 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 
 /* ---------- items ---------- */
 let ITEMS={},ORDER=[];
-const packs=()=>[window.L31,...(S.packs||[]).filter(p=>p.id!=="L31")].sort((a,b)=>num(a.id)-num(b.id));
+const BUILTIN=[window.L31,window.L32,window.L33].filter(Boolean),BIDS=BUILTIN.map(p=>p.id);
+const packs=()=>[...BUILTIN,...(S.packs||[]).filter(p=>!BIDS.includes(p.id))].sort((a,b)=>num(a.id)-num(b.id));
 const latest=()=>packs().slice(-1)[0];
 function rebuild(){
   ITEMS={};ORDER=[];
@@ -295,7 +298,7 @@ function rebuild(){
     (p.conj||[]).forEach((x,i)=>q.c.push({id:p.id+":c:"+i,k:"c",p:p.id,g:p.id==="L31"?"g1":"c",d:x}));
     (p.speak||[]).forEach((x,i)=>q.s.push({id:p.id+":s:"+i,k:"s",p:p.id,g:x[0],d:x}));
     (p.cloze||[]).forEach((x,i)=>q.z.push({id:p.id+":z:"+i,k:"z",p:p.id,g:x[0],d:x}));
-    (p.mix||[]).forEach((x,i)=>q.x.push({id:p.id+":x:"+i,k:"s",p:p.id,g:"mix",mix:true,d:["mix",x[0],x[1],x[2],x[3]]}));
+    (p.mix||[]).forEach((x,i)=>q.x.push({id:p.id+":x:"+i,k:"s",p:p.id,g:"mix",mix:true,d:["mix",x[0],x[1],x[2],x[3],x[4],x[5]]}));
     const pat=["c","v","v","s","c","v","z","s","x"];let i=0;
     while(q.v.length+q.c.length+q.s.length+q.z.length+q.x.length){const it=q[pat[i++%pat.length]].shift();if(it){ITEMS[it.id]=it;ORDER.push(it.id)}}
   }
@@ -406,7 +409,7 @@ function renderCard(){
     if(it.dir==="r"){kind="単語 · Word";front=`<div class="task">What does this mean?</div><div class="jp">${esc(d[0])}</div>`;back=`<div style="font-size:20px;font-weight:700">${esc(d[1])}</div><div>${esc(d[2])}</div>${listenBtn(d[1])}`}
     else{kind="単語 · Word";front=`<div class="task">Say this in Japanese</div><div style="font-size:24px;font-weight:900">${esc(d[2])}</div>`;back=`<div class="jp">${esc(d[0])}</div><div>${esc(d[1])}</div>${listenBtn(d[1])}`;mic=true}
   }else if(it.k==="c"){
-    const h=conjHint(d),pk=packs().find(x=>x.id===it.p)||{},form=pk.conjForm||h.split("·")[0].trim();
+    const h=conjHint(d),pk=packs().find(x=>x.id===it.p)||{},form=(typeof d[4]==="string"&&d[4].includes("·"))?d[4].split("·")[0].trim():(pk.conjForm||h.split("·")[0].trim());
     kind="活用 · Change the verb";
     front=`<div class="task">Make the <b>${esc(form)}</b> form</div><div class="jp">${esc(d[1])}</div><div class="small mute">${esc(d[0])}${d[5]?" · "+esc(d[5]):""}</div>`;input="Type it in kana, e.g. いこう";
     back=`<div class="jp">${esc(d[3])}</div><div>${esc(d[2])}${d[6]?` · <b>${esc(d[6])}</b>`:""}</div><div class="small mute">${esc(h)}</div>${listenBtn(d[2])}`;
@@ -607,7 +610,7 @@ function showPending(){
 }
 function keepPending(){
   const p=pending;if(!p)return;
-  if(String(p.id)==="L31"){toast("Lesson 31 is built in already");return}
+  if(BIDS.includes(String(p.id))){toast(p.title+" is built in already");return}
   S.packs=(S.packs||[]).filter(x=>x.id!==p.id).concat(p);save();rebuild();
   pending=null;photos=[];renderPhotos();picStatus("");$("#exOut").innerHTML="";renderLessons();toast(p.title+" added — new cards start today");
 }
@@ -615,7 +618,7 @@ function renderLessons(){
   $("#pkList").innerHTML=packs().map(p=>{
     const ids=ORDER.filter(id=>ITEMS[id].p===p.id),n=ids.length||1;
     const strong=ids.filter(id=>S.srs[id]&&S.srs[id].iv>=7).length,learning=ids.filter(id=>S.srs[id]&&S.srs[id].iv<7).length;
-    return `<div class="pk"><div style="flex:1"><b style="font-family:'Zen Maru Gothic',sans-serif;font-size:20px">${esc(p.title)}</b> <span class="small mute">${esc(p.sub||"")}</span><div class="meter"><i style="width:${strong/n*100}%;background:var(--matcha)"></i><i style="width:${learning/n*100}%;background:var(--sakura)"></i></div><div class="small mute">${strong} strong · ${learning} learning · ${ids.length-strong-learning} new</div></div>${p.id!=="L31"?`<button class="ghost" data-rmpk="${esc(p.id)}">Remove</button>`:""}</div>`}).join("");
+    return `<div class="pk"><div style="flex:1"><b style="font-family:'Zen Maru Gothic',sans-serif;font-size:20px">${esc(p.title)}</b> <span class="small mute">${esc(p.sub||"")}</span><div class="meter"><i style="width:${strong/n*100}%;background:var(--matcha)"></i><i style="width:${learning/n*100}%;background:var(--sakura)"></i></div><div class="small mute">${strong} strong · ${learning} learning · ${ids.length-strong-learning} new</div></div>${!BIDS.includes(p.id)?`<button class="ghost" data-rmpk="${esc(p.id)}">Remove</button>`:""}</div>`}).join("");
   $("#setName").value=S.settings.name||"";
   $("#setNew").value=S.settings.newPerDay;$("#setSize").value=S.settings.size;$("#setOld").value=String(S.settings.oldShare);$("#setPass").value=S.settings.pass||"";
 }
